@@ -10,12 +10,27 @@ android {
         applicationId 'app.closeread'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        // each GitHub build gets a higher number, so a new APK always installs over the old one
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // one fixed key, so every build can update the installed app without uninstalling (which would erase data)
+    signingConfigs {
+        fixed {
+            storeFile file('closeread-debug.keystore')
+            storePassword 'closeread'
+            keyAlias 'closeread'
+            keyPassword 'closeread'
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
         release {
+            signingConfig signingConfigs.fixed
             minifyEnabled false
         }
     }
