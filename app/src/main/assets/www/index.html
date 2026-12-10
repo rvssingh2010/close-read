@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Close Read</title>
+<meta name="claude:search" content="A playful but literate EPUB reader for reading single chapters or essays from a book or anthology. Before each piece you record what you think the narrative is interested in, then read, highlight, comment and take notes, with a choice of fonts (including Palatino), justified or left-aligned text, size and spacing. The library shows story circles of your highlights, a now-reading card, a shelf of book tiles and the pieces as cover-style tiles; highlights open as a full-screen, swipe-up feed of quotes like reels and are listed as quote tiles in their own tab; the log is a private feed of guesses, reflections and notes. White-page design in the spirit of a magazine cartoon: bright blue and white tiles with a few soft secondary colours, ink outlines, hard shadows and small hand-drawn doodles, balanced with serious Caslon headings, with a bright blue accent. The reader has a white page by default and an optional warm grey page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Palatino: use the system's Palatino where present, else the bundled TeX Gyre Pagella (a free Palatino clone, GUST Font License). */
+@font-face{font-family:"Pagella";src:local("Palatino Linotype"),local("Palatino"),local("Book Antiqua"),url(fonts/texgyrepagella-regular.otf) format("opentype");font-weight:400;font-style:normal}
+@font-face{font-family:"Pagella";src:local("Palatino Linotype Italic"),local("Palatino Italic"),url(fonts/texgyrepagella-italic.otf) format("opentype");font-weight:400;font-style:italic}
+@font-face{font-family:"Pagella";src:local("Palatino Linotype Bold"),local("Palatino Bold"),url(fonts/texgyrepagella-bold.otf) format("opentype");font-weight:600 700;font-style:normal}
+</style>
+<style>
+/* Plan: paper and ink, one muted navy accent, serif headings in sentence case, thin rules instead of shadows, small radii. */
+:root{--bg:#fff;--card:#fff;--ink:#151515;--muted:#6b6b6b;--line:#e8e6e1;--accent:#3B6EA8;--accent-soft:#e8f1ff;--mark:#d5e2f2;--pop:3px 3px 0 var(--ink);--fs:19px;--lh:1.7;--align:left;--rfont:Literata,Georgia,serif;--serif:"Libre Caslon Text",Literata,Georgia,serif;--sans:Inter,-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 var(--sans);-webkit-tap-highlight-color:transparent;padding-bottom:70px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:-.005em}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.wordmark{flex:1;min-width:0;margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wordmark small{display:block;font:500 11px/1.2 var(--sans);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.wordmark.reading{font-size:15px}
+.icon-btn{border:1px solid var(--line);background:var(--card);width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none}
+.icon-btn:active{background:var(--accent-soft)}
+.sync{font-size:11px;color:var(--muted);flex:none}
+</style>
+<header class="topbar">
+  <button class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
+  <h1 class="wordmark" id="topTitle">Close Read</h1>
+  <span class="sync hidden" id="syncStatus"></span>
+  <button class="icon-btn hidden" id="fontBtn" aria-label="Text size">Aa</button>
+  <button class="icon-btn hidden" id="notesBtn" aria-label="Notes">✎</button>
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
+</header>
+
+<style>
+.view{max-width:640px;margin:0 auto;padding:16px 16px 20px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 16px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn:disabled{opacity:.4}
+.btn.full{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.eyebrow.blue{color:var(--accent)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.section-h{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-family:var(--sans);font-weight:600;color:var(--muted);margin:28px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lib-hero{padding:28px 4px 8px}
+.lib-hero h2{font-size:30px;line-height:1.15;margin:8px 0 12px}
+.lib-hero p{margin:0 0 20px;color:var(--muted)}
+.book-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%;text-align:left;margin-top:8px}
+.book-item .cover{width:38px;height:50px;border-radius:3px;background:var(--accent);display:grid;place-items:center;font-family:var(--serif);color:#fff;font-size:17px;flex:none}
+.book-item b{display:block;font-family:var(--serif);font-weight:600}
+.filebtn{position:relative;overflow:hidden;display:inline-block}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<main id="view-library" class="view">
+  <div class="lib-hero">
+    <div class="eyebrow blue">Close Read</div>
+    <h2>Know what a piece is before you begin it.</h2>
+    <p>Load an EPUB. Each session suggests a piece, and before reading you record what you think it is interested in.</p>
+    <label class="btn primary filebtn">Load an EPUB<input type="file" id="fileInput"></label>
+    <p class="muted" style="font-size:13px;margin:14px 0 0">The file picker can open books from Google Drive. Each book is kept on this device after the first load.</p>
+  </div>
+  <div id="libList"></div>
+</main>
+
+<style>
+.now{position:relative;overflow:hidden;border-radius:16px;padding:22px 20px 20px;color:#fff;background:linear-gradient(135deg,#1f3a5a 0%,#2f4b72 55%,#3d6a9e 100%)}
+.now::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
+.now>*{position:relative;z-index:1}
+.now .eyebrow{color:rgba(255,255,255,.75)}
+.now h2{font-size:26px;line-height:1.15;margin:10px 0 6px}
+.now .meta{font-size:13px;color:rgba(255,255,255,.8)}
+.now .bar{background:rgba(255,255,255,.22)}
+.now .bar i{background:#fff}
+.now .guess{font-size:13px;margin-bottom:16px;color:rgba(255,255,255,.9)}
+.now .guess b{font-weight:600;color:#fff}
+.now .btn.primary{background:#fff;color:#1f3a5a;border-color:#fff}
+.bar{height:4px;background:var(--line);margin:16px 0 10px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.random-btn{margin-top:10px;padding:14px 16px;color:var(--accent);background:var(--accent-soft);border-color:transparent;display:flex;align-items:center;justify-content:center;gap:8px}
+.random-btn .die{font-size:20px;line-height:1}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:8px 20px 6px;margin:0 -16px;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.book-tile{flex:none;width:104px;border:0;background:none;padding:0;text-align:left}
+.book-tile .cov{height:146px;border-radius:4px 10px 10px 4px;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 4px 12px rgba(20,35,60,.18)}
+.book-tile .cov b{font-family:var(--serif);font-weight:600;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.book-tile .cov small{font-size:10px;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book-tile.on .cov{outline:3px solid var(--accent);outline-offset:3px}
+.book-tile .lbl{font-size:11px;color:var(--muted);margin-top:8px}
+.book-tile.add .cov{background:var(--card);color:var(--accent);border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:none;align-items:center;justify-content:center;font-size:28px;position:relative;overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.tile{position:relative;border:0;border-radius:12px;padding:14px 14px 12px;min-height:172px;display:flex;flex-direction:column;text-align:left;color:#fff;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:auto -30px -50px auto;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.tile .no{font-family:var(--serif);font-size:30px;line-height:1;opacity:.55}
+.tile .tt{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.25;margin-top:auto;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tile .ft{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:11px;opacity:.9;flex-wrap:wrap}
+.tile .gb{background:rgba(255,255,255,.22);border-radius:4px;padding:2px 6px;font-weight:600}
+.tile.short{background:var(--card)!important;color:var(--muted);border:1px solid var(--line);min-height:110px}
+.tile.short::before{display:none}
+.toggle-short{border:0;background:none;color:var(--accent);padding:14px 0;font-weight:600;font-size:13px}
+#homeStories{margin-bottom:14px}
+</style>
+<main id="view-home" class="view hidden">
+  <div class="stories hidden" id="homeStories"></div>
+  <section class="now" id="nowCard"></section>
+  <button class="btn full random-btn" id="randomBtn"><span class="die">⚄</span> Take me to a random piece</button>
+  <h3 class="section-h">Your books</h3>
+  <div class="shelf" id="shelf"></div>
+  <h3 class="section-h" id="bookTitle">Pieces</h3>
+  <div class="tiles" id="chList"></div>
+  <button class="toggle-short" id="toggleShort"></button>
+</main>
+
+<style>
+#view-reader{max-width:660px}
+.reader-head{margin:4px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.reader-head h2{font-size:27px;line-height:1.2;margin:8px 0 10px}
+.guess-pill{display:inline-block;font-size:13px;padding:4px 10px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.guess-pill b{font-weight:600}
+article#content{font-family:var(--rfont);font-size:var(--fs);line-height:var(--lh);overflow-wrap:break-word;transition:filter .3s}
+article#content p,article#content li,article#content blockquote,article#content dd{text-align:var(--align);hyphens:auto;-webkit-hyphens:auto}
+article#content.veiled{filter:blur(8px);user-select:none;pointer-events:none}
+article#content img,article#content svg{max-width:100%;height:auto}
+article#content h1,article#content h2,article#content h3{line-height:1.25;font-weight:600;text-align:left}
+article#content h1{font-size:1.45em}article#content h2{font-size:1.28em}article#content h3{font-size:1.1em}
+article#content p{margin:0 0 1em}
+article#content blockquote{margin:1em 0;padding-left:1em;border-left:2px solid var(--line);color:var(--muted)}
+article#content a{color:var(--accent)}
+article#content table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+article#content mark{background:var(--mark);color:inherit;padding:1px 1px;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+article#content mark.has-note{border-bottom:2px solid var(--accent)}
+.end-card{margin:40px 0 10px;border-top:3px solid var(--accent)}
+.end-card h3{margin:6px 0 4px;font-size:20px}
+.chapter-nav{display:flex;justify-content:space-between;gap:10px;margin:16px 0 30px}
+.chapter-nav .btn{flex:1;font-weight:500}
+</style>
+<main id="view-reader" class="view hidden">
+  <div class="reader-head">
+    <div class="eyebrow blue" id="readerEyebrow"></div>
+    <h2 id="readerTitle"></h2>
+    <span class="guess-pill hidden" id="guessPill"></span>
+  </div>
+  <article id="content" class="veiled"></article>
+  <div class="card end-card" id="endCard">
+    <div class="eyebrow">After reading</div>
+    <h3>What was it actually interested in?</h3>
+    <div class="muted" id="endGuess" style="font-size:13px;margin-bottom:12px"></div>
+    <div class="cats" id="reflectCats"></div>
+    <textarea class="field" id="reflectWhy" rows="3" placeholder="What did you find? Where did your guess hold or miss? (optional)"></textarea>
+    <button class="btn primary full" id="reflectSave" disabled style="margin-top:10px">Record reflection</button>
+    <div class="muted hidden" id="reflectDone" style="font-size:13px;margin-top:10px"></div>
+  </div>
+  <div class="chapter-nav">
+    <button class="btn" id="prevCh">← Previous</button>
+    <button class="btn" id="randomCh" style="flex:.8">⚄ Random</button>
+    <button class="btn" id="nextCh">Next →</button>
+  </div>
+</main>
+
+<style>
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 14px;margin:0 -16px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.stories::-webkit-scrollbar{display:none}
+.story{border:0;background:none;padding:0;width:66px;flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+.story .ring{width:62px;height:62px;border-radius:50%;padding:2px;border:2px solid var(--accent)}
+.story.seen .ring{border-color:var(--line)}
+.story .face{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;background:var(--accent-soft);color:var(--accent)}
+.story .face.all{font:600 12px var(--sans)}
+.story .cap{font-size:11px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
+.story .count{font:600 10px var(--sans);color:var(--muted)}
+.hl-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
+.hl-head h2{margin:0;font-size:22px}
+.quote-grid{columns:2 160px;column-gap:12px;margin-top:10px}
+.quote-tile{display:block;width:100%;break-inside:avoid;margin:0 0 12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 14px 12px;position:relative}
+.quote-tile .qm{display:block;font-family:var(--serif);font-size:38px;line-height:.7;color:var(--accent);opacity:.5;height:18px}
+.quote-tile blockquote{margin:0;font-family:var(--rfont);font-size:16px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.quote-tile .cm{margin-top:8px;font-size:13px;color:var(--muted);white-space:pre-wrap;border-top:1px solid var(--line);padding-top:8px}
+.quote-tile .src{margin-top:10px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.quote-tile .src b{color:var(--accent);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote-tile.dark{border-color:transparent;color:#fff}
+.quote-tile.dark .qm{color:#fff}
+.quote-tile.dark .cm{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.2)}
+.quote-tile.dark .src,.quote-tile.dark .src b{color:rgba(255,255,255,.85)}
+.log-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px}
+.log-head h2{margin:0;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;background:var(--card);margin:10px 0 14px}
+.stat{padding:10px 8px;text-align:center;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-family:var(--serif);font-size:20px;font-weight:600}
+.stat span{font-size:11px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.post{padding:16px 0;border-bottom:1px solid var(--line)}
+.post .ph{display:flex;gap:10px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--accent);color:#fff;flex:none}
+.post .who{font-size:13px;line-height:1.35;flex:1;min-width:0}
+.post .who b{font-weight:600}
+.post .who span{color:var(--muted);display:block;font-size:12px}
+.post .chlink{display:block;border:0;background:none;padding:0;margin:10px 0 0 44px;font-family:var(--serif);font-weight:600;font-size:16px;text-align:left}
+.post .content{margin-left:44px}
+.post q{display:block;font-family:var(--serif);font-size:16px;border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin-top:8px;quotes:none}
+.post .body{white-space:pre-wrap;margin-top:6px;font-size:14px}
+.post .catline{margin-top:6px;font-size:14px}
+.post .catline b{color:var(--accent);font-weight:600}
+.post .actions{display:flex;gap:16px;margin-top:8px}
+.post .actions button{border:0;background:none;padding:4px 0;font-size:13px;color:var(--muted);font-weight:500}
+.thread{margin-top:8px;border-left:1px solid var(--line);padding-left:12px}
+.reply{font-size:14px;padding:6px 0}
+.reply span{display:block;font-size:11px;color:var(--muted)}
+.reply-form{display:flex;gap:6px;margin-top:6px}
+.reply-form input{flex:1;margin:0}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+</style>
+<main id="view-highlights" class="view hidden">
+  <div class="hl-head">
+    <h2>Highlights</h2>
+    <span class="muted" id="hlCount" style="font-size:13px"></span>
+  </div>
+  <div class="quote-grid" id="hlList"></div>
+</main>
+
+<main id="view-log" class="view hidden">
+  <div class="log-head">
+    <h2>Your reading</h2>
+    <button class="btn" id="copyLog" style="padding:6px 12px;font-size:13px">Copy as text</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="logChips"></div>
+  <div id="logList"></div>
+  <textarea class="field hidden" id="copyFallback" rows="8" readonly></textarea>
+</main>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:12px;font-weight:500;color:var(--muted);border-top:2px solid transparent;margin-top:-1px}
+.tabbar button.on{color:var(--accent);border-top-color:var(--accent);font-weight:600}
+.tabbar button:disabled{opacity:.35}
+</style>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home" class="on">Library</button>
+  <button data-tab="reader" disabled>Reading</button>
+  <button data-tab="highlights">Highlights</button>
+  <button data-tab="log">Log</button>
+</nav>
+
+<style>
+.backdrop{position:fixed;inset:0;background:rgba(20,24,32,.4);z-index:55;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s}
+.backdrop.open .sheet{transform:none}
+@media (min-width:700px){.backdrop{align-items:center}.sheet{border-radius:14px}}
+.sheet h2{font-size:23px;margin:6px 0 4px;line-height:1.2}
+.sheet .q{font-family:var(--serif);font-weight:600;font-size:17px;margin:18px 0 10px}
+.cats{display:flex;flex-direction:column;gap:6px}
+.cat{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px}
+.cat .num{width:30px;flex:none;font-family:var(--serif);font-weight:600;color:var(--muted);text-align:center}
+.cat .lbl b{display:block;font-size:14px;font-weight:600}
+.cat .lbl small{color:var(--muted);font-size:12px}
+.cat.on{border-color:var(--accent);background:var(--accent-soft)}
+.cat.on .num{color:var(--accent)}
+.field{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;resize:vertical}
+.field:focus{outline:none;border-color:var(--accent)}
+details.peek{margin-top:12px;font-size:14px}
+details.peek summary{color:var(--accent);font-weight:600;cursor:pointer}
+details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font-style:italic}
+.sheet-actions{display:flex;gap:8px;margin-top:18px}
+.sheet-actions .btn{flex:1}
+.cat-edit{display:flex;gap:6px;align-items:center;margin-top:8px}
+.cat-edit input{margin:0}
+.set-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:18px 0 8px}
+.font-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.font-opt{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;text-align:left}
+.font-opt b{display:block;font-size:19px;font-weight:400;line-height:1.2}
+.font-opt small{font:500 11px var(--sans);color:var(--muted)}
+.font-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.seg button{flex:1;border:0;background:none;padding:10px 6px;font-size:14px;font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+.stepper{align-items:center}
+.stepper span{flex:1;text-align:center;font-size:14px;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line);padding:10px 0}
+.stepper button+span+button{border-left:0}
+.preview{margin:18px 0 0;padding:14px;background:var(--pagebg,#fff);border:1px solid var(--line);border-radius:8px;font-family:var(--rfont);font-size:var(--fs);line-height:var(--lh);text-align:var(--align);hyphens:auto;-webkit-hyphens:auto}
+</style>
+<div class="backdrop" id="sheetBackdrop">
+  <div class="sheet hidden" id="sheet-reading" role="dialog" aria-modal="true">
+    <div class="eyebrow">Reading settings</div>
+    <h2>Text</h2>
+    <div class="set-label">Font</div>
+    <div class="font-list" id="fontList"></div>
+    <div class="set-label">Alignment</div>
+    <div class="seg" id="alignSeg"><button data-v="left">Left aligned</button><button data-v="justify">Justified</button></div>
+    <div class="set-label">Size</div>
+    <div class="seg stepper"><button id="sizeDown" aria-label="Smaller">A−</button><span id="sizeVal"></span><button id="sizeUp" aria-label="Larger">A+</button></div>
+    <div class="set-label">Page</div>
+    <div class="seg" id="pageSeg" style="margin-bottom:0"><button data-v="white">White page</button><button data-v="grey">Grey page</button></div>
+    <div class="set-label">Line spacing</div>
+    <div class="seg" id="lhSeg"><button data-v="1.5">Compact</button><button data-v="1.7">Normal</button><button data-v="1.9">Relaxed</button></div>
+    <p class="preview" id="readPreview">It was the best of times, it was the worst of times; it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.</p>
+    <div class="sheet-actions"><button class="btn primary" data-close>Done</button></div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-guess" role="dialog" aria-modal="true">
+    <div class="eyebrow blue" id="guessEyebrow">Before you read</div>
+    <h2 id="guessTitle"></h2>
+    <div class="q">What is this piece interested in?</div>
+    <div class="cats" id="guessCats"></div>
+    <textarea class="field" id="guessWhy" rows="2" placeholder="Why do you think so? (optional)"></textarea>
+    <details class="peek"><summary>Show the first lines</summary><div id="guessPeek"></div></details>
+    <div class="sheet-actions">
+      <button class="btn" id="guessCancel">Not now</button>
+      <button class="btn primary" id="guessSave" disabled>Record guess and read</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-notes" role="dialog" aria-modal="true">
+    <div class="eyebrow">Notes</div>
+    <h2 id="notesTitle"></h2>
+    <textarea class="field" id="notesText" rows="9" placeholder="Who is speaking, what is at stake, lines to return to…"></textarea>
+    <div class="muted" id="notesSaved" style="font-size:12px;margin-top:6px">&nbsp;</div>
+    <div class="q" id="notesHlHead">Highlights in this piece</div>
+    <div id="notesHl"></div>
+    <div class="sheet-actions"><button class="btn" data-close>Done</button></div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-hl" role="dialog" aria-modal="true">
+    <div class="eyebrow">Highlight</div>
+    <blockquote id="hlQuote" style="font-family:var(--serif);margin:12px 0;padding:2px 0 2px 12px;border-left:2px solid var(--accent)"></blockquote>
+    <div class="muted" id="hlSrc" style="font-size:13px;margin:-4px 0 10px"></div>
+    <textarea class="field" id="hlComment" rows="4" placeholder="Your comment"></textarea>
+    <label class="muted" style="font-size:12px;display:block;margin:10px 0 4px">Writer of this piece</label>
+    <input class="field" id="hlWriter" placeholder="Who wrote it? (applies to the whole piece)">
+    <div class="sheet-actions">
+      <button class="btn" id="hlDelete">Delete</button>
+      <button class="btn primary" id="hlSave">Save</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-settings" role="dialog" aria-modal="true">
+    <div class="eyebrow">Settings</div>
+    <h2>Categories</h2>
+    <div class="muted" style="font-size:13px">Answers to "What is the narrative interested in?" Rename them or add your own. Past entries keep the wording they were saved with.</div>
+    <div id="catEditList"></div>
+    <button class="btn ghost full" id="catAdd" style="margin-top:8px;color:var(--accent)">+ Add a category</button>
+    <button class="btn primary full" id="catSave" style="margin-top:4px">Save categories</button>
+    <h2 style="margin-top:24px">Reading</h2>
+    <button class="btn full" id="openReadingSettings" style="margin-top:8px">Font, alignment and size</button>
+    <h2 style="margin-top:24px">Books</h2>
+    <label class="btn full filebtn" style="text-align:center;margin-top:8px">Load another EPUB<input type="file" id="fileInput2"></label>
+    <button class="btn ghost full" id="goLibrary" style="margin-top:4px;color:var(--accent)">Switch book</button>
+    <h2 style="margin-top:24px">Storage</h2>
+    <div class="muted" id="storageInfo" style="font-size:13px"></div>
+    <div id="driveBox" class="hidden" style="margin-top:10px">
+      <div class="sheet-actions" style="margin-top:0">
+        <button class="btn primary" id="driveCreate">Create file in Drive</button>
+        <button class="btn" id="driveOpen">Use existing file</button>
+      </div>
+      <button class="btn ghost full hidden" id="driveUnlink" style="margin-top:4px;color:var(--muted)">Stop saving to Drive</button>
+    </div>
+    <div class="set-label">Backup</div>
+    <div class="sheet-actions" style="margin-top:0">
+      <button class="btn" id="exportBtn">Export backup</button>
+      <label class="btn filebtn" style="text-align:center;flex:1">Import backup<input type="file" id="importInput"></label>
+    </div>
+    <div class="sheet-actions"><button class="btn primary" data-close>Close</button></div>
+  </div>
+</div>
+
+<style>
+.reels{position:fixed;inset:0;z-index:50;background:var(--bg)}
+.reels-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.reels-scroll::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:center;padding:70px 72px 90px 26px;max-width:680px;margin:0 auto}
+.reel .ch{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px}
+.reel blockquote{margin:0;font-family:var(--rfont);font-size:clamp(20px,5.6vw,27px);line-height:1.45;border-left:3px solid var(--accent);padding-left:18px;max-height:58vh;overflow:auto}
+.reel .cm{margin-top:20px;font-size:15px;white-space:pre-wrap;color:var(--ink)}
+.reel .when{margin-top:14px;font-size:12px;color:var(--muted)}
+.reel-actions{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.reel-actions button{border:1px solid var(--line);background:var(--card);width:46px;height:46px;border-radius:50%;font-size:17px;display:grid;place-items:center}
+.reel-actions small{display:block;font-size:10px;color:var(--muted);text-align:center;margin-top:3px}
+.reels-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(var(--bg) 70%,transparent)}
+.reels-top .pos{flex:1;font-size:13px;color:var(--muted);font-weight:500}
+.reels-hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+</style>
+<div class="reels hidden" id="reels">
+  <div class="reels-top"><span class="avatar">You</span><span class="pos" id="reelPos"></span><button class="icon-btn" id="reelsClose" aria-label="Close">✕</button></div>
+  <div class="reels-scroll" id="reelsScroll"></div>
+  <div class="reels-hint" id="reelsHint">Swipe up for the next highlight</div>
+</div>
+</div>
+
+<style>
+.selbar{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;background:var(--ink);color:#fff;border-radius:8px;padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.selbar button{border:0;background:transparent;color:inherit;padding:9px 14px;border-radius:6px;font-weight:600;font-size:14px;white-space:nowrap}
+.selbar button+button{border-left:1px solid rgba(255,255,255,.2);border-radius:0 6px 6px 0}
+.toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.loading{position:fixed;inset:0;z-index:70;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;font-family:var(--serif);font-size:18px}
+</style>
+<div class="selbar hidden" id="selbar">
+  <button id="selHl">Highlight</button>
+  <button id="selComment">Highlight and comment</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="loading hidden" id="loading">Opening book…</div>
+
+<style>
+/* ===== Theme: white page, ink outlines, flat cover colours, doodles (magazine-cartoon feel, serious type) ===== */
+body.page-grey{--bg:#f3f2ee;background:#f3f2ee}
+.topbar{background:var(--bg);border-bottom:1.5px solid var(--ink)}
+.wordmark{font-family:var(--serif);font-weight:700;font-size:21px}
+.wordmark.reading{font-weight:400;font-style:italic;font-size:16px}
+.wordmark small{color:var(--accent)}
+.icon-btn{border:1.5px solid var(--ink);border-radius:50%}
+.btn{border:1.5px solid var(--ink);border-radius:10px;box-shadow:var(--pop);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{box-shadow:none;border-color:transparent}
+.eyebrow.blue{color:var(--accent)}
+.section-h{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);border-bottom:0;margin:30px 0 14px;padding-bottom:6px;background:linear-gradient(var(--accent),var(--accent)) left bottom/42px 3px no-repeat}
+.doodle{position:absolute;top:10px;right:10px;width:40px;height:40px;opacity:.85;pointer-events:none}
+.doodle svg{width:100%;height:100%;display:block}
+.doodle.sm{width:28px;height:28px;top:8px;right:8px}
+.doodle.big{width:110px;height:110px;top:auto;bottom:-14px;right:-10px;opacity:.9}
+/* stories */
+.stories{border-bottom:0;padding-top:6px}
+.story .ring{border:2px solid var(--accent);padding:3px}
+.story.seen .ring{border-color:#cfccc4}
+.story .face{border:1.5px solid var(--ink);font-family:var(--serif);font-weight:700}
+.story .face.all{background:var(--ink);color:#fff}
+.story .cap{color:var(--ink)}
+/* now reading */
+.now{background:#3B6EA8;color:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:18px}
+.now::after{display:none}
+.now .eyebrow{color:#fff;opacity:.8}
+.now h2{font-family:var(--serif);font-size:28px;max-width:80%}
+.now .meta,.now .guess{color:#fff}.now h2{color:#fff}
+.now .guess b{color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:1px 6px}
+.now .bar{background:rgba(255,255,255,.3);height:5px;max-width:78%}
+.now .bar i{background:#fff}
+.now .doodle{color:#fff}
+.now .btn.primary{background:#fff;color:var(--ink);border-color:var(--ink)}
+.random-btn{background:#fff;color:#3B6EA8;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--serif);font-size:16px;font-weight:700;margin-top:16px}
+/* shelf + tiles */
+.book-tile .cov{position:relative;border:2px solid var(--ink);border-radius:4px 10px 10px 4px;box-shadow:inset 7px 0 0 rgba(0,0,0,.14),3px 3px 0 var(--ink)}
+.book-tile.on .cov{outline:none;box-shadow:inset 7px 0 0 rgba(0,0,0,.14),5px 5px 0 var(--accent)}
+.book-tile .lbl{color:var(--ink)}
+.book-tile.add .cov{border:2px dashed var(--ink);color:var(--ink);box-shadow:none}
+.tile{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:14px;transition:transform .08s,box-shadow .08s}
+.tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.tile::before{display:none}
+.tile .no{font-family:var(--serif);font-weight:700;font-size:34px;opacity:1}
+.tile .tt{font-family:var(--serif);font-weight:700;font-size:17px}
+.tile .gb{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.tile.short{border:1.5px dashed #bdb9b0;box-shadow:none}
+/* reader */
+.reader-head{border-bottom:1.5px solid var(--ink)}
+.reader-head h2{font-family:var(--serif);font-weight:700;font-size:29px}
+.guess-pill{background:#fff;color:var(--ink);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:999px;padding:4px 12px}
+.guess-pill b{color:var(--accent)}
+.end-card{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-top:2px solid var(--ink);background:#DDF2EF}
+.end-card h3{font-family:var(--serif)}
+/* highlights */
+.hl-head h2,.log-head h2{font-family:var(--serif);font-weight:700;font-size:26px}
+.quote-tile{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:14px}
+.quote-tile .qm{color:var(--accent);opacity:1;font-weight:700}
+.quote-tile .src b{color:var(--ink)}
+.quote-tile .cm{border-top:1.5px dashed rgba(0,0,0,.25);color:inherit;opacity:.8}
+.quote-tile:not(.dark) .src{color:#555}
+.quote-tile.dark{border-color:var(--ink)}
+.quote-tile.dark .cm{border-color:rgba(255,255,255,.4)}
+/* log */
+.stats{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:14px}
+.stat{border-left:1.5px solid var(--ink)}
+.stat b{font-family:var(--serif);font-weight:700}
+.chip{border:1.5px solid var(--ink);border-radius:999px}
+.chip.on{background:var(--ink);border-color:var(--ink)}
+.avatar{background:#3B6EA8;border:1.5px solid var(--ink)}
+.post{border-bottom:1.5px dashed #cfccc4}
+.post .chlink{font-family:var(--serif);font-weight:700}
+.post .catline b{color:var(--accent)}
+.post q{border-left:3px solid var(--accent)}
+/* sheets */
+.sheet{background:#fff;border:2px solid var(--ink);border-bottom:0}
+.sheet h2{font-family:var(--serif);font-weight:700}
+.cat{border:1.5px solid var(--ink);border-radius:10px}
+.cat .num{font-family:var(--serif);color:var(--ink)}
+.cat.on{background:#E8F1FF;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.cat.on .num{color:var(--accent)}
+.field{border:1.5px solid var(--ink)}
+.field:focus{border-color:var(--accent);box-shadow:3px 3px 0 var(--accent)}
+.seg{border:1.5px solid var(--ink)}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button.on{background:var(--ink)}
+.stepper span{border-color:var(--ink)}
+.font-opt{border:1.5px solid var(--ink)}
+.font-opt.on{background:#E8F1FF;box-shadow:3px 3px 0 var(--ink);border-color:var(--ink)}
+.preview{border:1.5px solid var(--ink)}
+/* tab bar */
+.tabbar{border-top:1.5px solid var(--ink)}
+.tabbar button{color:#777}
+.tabbar button.on{color:var(--ink);border-top:3px solid var(--accent);margin-top:-1.5px}
+/* library start + misc */
+.lib-hero h2{font-family:var(--serif);font-weight:700;font-size:34px}
+.book-item{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.book-item .cover{background:#3B6EA8;border:1.5px solid var(--ink)}
+.reels{background:#fff}
+.reel .ch{color:var(--accent)}
+.reel blockquote{border-left:4px solid var(--accent)}
+.reel-actions button{border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.selbar{border:1.5px solid var(--ink)}
+.selbar button:first-child{background:var(--accent);color:#fff;border-radius:6px}
+.piece-card{border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);background:#fff;margin:0 0 16px;overflow:hidden}
+.pc-head{display:flex;align-items:center;gap:12px;padding:14px 14px 8px;cursor:pointer}
+.pc-badge{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:17px}
+.pc-title{flex:1;min-width:0;line-height:1.3}
+.pc-title b{display:block;font-family:var(--serif);font-weight:700;font-size:17px}
+.pc-title span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.pc-chev{flex:none;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+.pc-status{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px 64px}
+.pc-tag{font-size:12.5px;border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:var(--accent-soft)}
+.pc-tag b{font-weight:600}
+.pc-tag.ok{background:#DDF2EF}
+.pc-tag.miss{background:#FDE1E6}
+.pc-tag.pending{background:#fff;border-style:dashed;color:var(--muted)}
+.pc-timeline{border-top:1.5px solid var(--ink);padding:6px 14px 4px 14px;position:relative}
+.tl-item{position:relative;padding:12px 0 12px 22px;border-left:2px solid var(--line);margin-left:6px}
+.tl-item::before{content:"";position:absolute;left:-7px;top:16px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.tl-item.k-guess::before{background:var(--accent)}
+.tl-item.k-reflect::before{background:#17A398}
+.tl-meta{font-size:12px;color:var(--muted)}
+.tl-meta b{color:var(--ink);font-weight:600;margin-right:6px;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.tl-item .content{margin-left:0}
+.tl-item .catline,.tl-item .body{font-size:14px}
+.tl-item .actions{display:flex;gap:16px;margin-top:6px}
+.tl-item .actions button{border:0;background:none;padding:4px 0;font-size:13px;color:var(--muted);font-weight:500}
+.pc-foot{display:flex;gap:10px;padding:10px 14px 14px;border-top:1.5px dashed var(--line)}
+.pc-foot .btn{padding:7px 14px;font-size:13px}
+.story{width:74px}
+.story .face{font-size:19px;letter-spacing:.02em}
+.story .cap{-webkit-line-clamp:3;font-size:10.5px}
+.story .cap b{font-weight:600}
+.story .cap i{display:block;font-style:italic;color:var(--muted)}
+.srcline{display:flex;flex-direction:column;gap:1px;min-width:0}
+.srcline b{font-family:var(--serif);font-weight:700;font-size:13px}
+.srcline .by{font-style:italic;font-size:12.5px}
+.srcline .bk{font-size:11px;opacity:.7}
+.quote-tile .src{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.quote-tile .src .ago{flex:none;font-size:11px;opacity:.7}
+.reel-src{margin-top:22px;font-size:15px;line-height:1.4}
+.reel-src::before{content:"— ";color:var(--accent);font-weight:700}
+.reel-src b{font-family:var(--serif);font-weight:700}
+.reel-src .by{font-style:italic}
+.reel-src .by::before{content:" by "; font-style:normal;color:var(--muted)}
+.reel-src .bk{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+mark.flash{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px;transition:outline-color .4s}
+</style>
+<script src="jszip.min.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()){ if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+const fmtTime = ts => new Date(ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function ago(ts){ const s=(Date.now()-ts)/1000; if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+' min ago'; if(s<86400) return Math.floor(s/3600)+' h ago'; if(s<604800) return Math.floor(s/86400)+' d ago'; return new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+function hash(str){ let h1=0xdeadbeef, h2=0x41c6ce57; for (let i=0;i<str.length;i++){ const c=str.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+
+/* ---------- Categories ---------- */
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const DEFAULT_CATS = [
+  {id:'others', short:'Other minds', label:'The inner lives of other people'},
+  {id:'self', short:'The self', label:'The inner life of the self'},
+  {id:'outer', short:'The world outside', label:'Outer lives of people, things, places'},
+  {id:'idea', short:'An idea', label:'An idea, hypothesis, analysis or argument'},
+  {id:'absurd', short:'The absurd', label:'The absurdity of something, comically'},
+];
+const cats = () => { const s = Store.get('settings'); const list = s?.cats?.length ? s.cats : DEFAULT_CATS; return list.map((c, i) => ({ ...c, num: ROMAN[i] || String(i + 1) })); };
+const catById = id => cats().find(c => c.id === id);
+const catName = (id, fallback) => catById(id)?.short || fallback || id;
+const catNum = id => catById(id)?.num || '·';
+
+/* ---------- Storage ----------
+   Always kept on this device. In the Android app, also mirrored to one JSON
+   file in the user's Google Drive folder (chosen once in the system picker). */
+const IS_ANDROID = !!window.AndroidBridge;
+const Store = {
+  items: new Map(lsGet('cr.items', [])),
+  tomb: lsGet('cr.tomb', {}),
+  listeners: [],
+  get(id){ return this.items.get(id); },
+  all(){ return [...this.items.entries()].map(([id,d]) => ({id, ...d})); },
+  on(fn){ this.listeners.push(fn); },
+  emit(){ this.listeners.forEach(fn => { try { fn(); } catch(e){ console.error(e); } }); },
+  saveLocal(){ lsSet('cr.items', [...this.items]); lsSet('cr.tomb', this.tomb); Drive.scheduleWrite(); },
+  put(id, data, quiet){
+    data = JSON.parse(JSON.stringify({...data, updated: data.updated && quiet ? data.updated : Date.now()}));
+    this.items.set(id, data); delete this.tomb[id]; this.saveLocal(); if (!quiet) this.emit();
+  },
+  del(id){ this.items.delete(id); this.tomb[id] = Date.now(); this.saveLocal(); this.emit(); },
+  snapshot(){ return { app: 'close-read', version: 2, saved: Date.now(), items: this.all(), tomb: this.tomb }; },
+  // Merge another copy (Drive file or backup): newest wins per item; deletions win if newer.
+  merge(d){
+    if (!d || d.app !== 'close-read' || !Array.isArray(d.items)) throw new Error('not a Close Read file');
+    let changed = 0;
+    const tomb = d.tomb || {};
+    for (const [id, ts] of Object.entries(tomb)){ const cur = this.items.get(id); if (cur && (cur.updated || 0) < ts){ this.items.delete(id); changed++; } if (!this.tomb[id] || this.tomb[id] < ts) this.tomb[id] = ts; }
+    for (const {id, ...rest} of d.items){
+      if (this.tomb[id] && this.tomb[id] >= (rest.updated || 0)) continue;
+      const cur = this.items.get(id);
+      if (!cur || (rest.updated || 0) > (cur.updated || 0)){ this.items.set(id, rest); changed++; }
+    }
+    lsSet('cr.items', [...this.items]); lsSet('cr.tomb', this.tomb);
+    if (changed) this.emit();
+    return changed;
+  }
+};
+const Drive = {
+  info(){ if (!IS_ANDROID) return null; try { return JSON.parse(window.AndroidBridge.syncInfo()); } catch { return null; } },
+  linked(){ return !!this.info()?.linked; },
+  t: null, dirty: false,
+  scheduleWrite(){ if (!this.linked()) return; this.dirty = true; clearTimeout(this.t); this.t = setTimeout(() => this.write(), 1500); },
+  write(){
+    if (!this.linked()) return;
+    this.dirty = false;
+    const r = window.AndroidBridge.writeSync(JSON.stringify(Store.snapshot()));
+    setSync(r === 'ok' ? 'Saved to Drive' : 'Drive save failed');
+  },
+  pull(){
+    if (!this.linked()) return;
+    try {
+      const txt = window.AndroidBridge.readSync();
+      if (txt && txt.trim()) Store.merge(JSON.parse(txt));
+      setSync('Saved to Drive');
+    } catch(e){ console.warn(e); setSync('Drive file unreadable'); }
+  },
+};
+// Called by the Android app after the user picks or creates the Drive file.
+window.__driveLinked = function(ok){
+  if (ok){ Drive.pull(); Drive.write(); toast('Linked to Google Drive'); }
+  else toast('No file chosen');
+  if (openSheetId() === 'sheet-settings') renderStorageInfo();
+};
+function setSync(t){ const s = $('#syncStatus'); s.textContent = t; s.classList.toggle('hidden', !t || state.view === 'reader'); }
+
+/* ---------- Book storage on device (IndexedDB) ---------- */
+const BookDB = {
+  db: null,
+  open(){ return this.db || (this.db = new Promise((res, rej) => { try { const r = indexedDB.open('closeread', 1); r.onupgradeneeded = () => r.result.createObjectStore('books', {keyPath:'bk'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } })); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('books', mode); const s = t.objectStore('books'); const r = fn(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); },
+  put(b){ return this.tx('readwrite', s => s.put(b)); },
+  get(bk){ return this.tx('readonly', s => s.get(bk)); },
+  list(){ return this.tx('readonly', s => s.getAll()); },
+  del(bk){ return this.tx('readwrite', s => s.delete(bk)); },
+};
+
+/* ---------- EPUB parsing ---------- */
+const tags = (doc, name) => [...doc.getElementsByTagNameNS('*', name)];
+const dirname = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
+function resolvePath(base, rel){
+  rel = (rel || '').split('#')[0];
+  try { rel = decodeURIComponent(rel); } catch {}
+  if (!rel) return null;
+  if (rel.startsWith('/')) return rel.slice(1);
+  const parts = base ? base.split('/') : [];
+  for (const seg of rel.split('/')){ if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg); }
+  return parts.join('/');
+}
+function parseXML(text, type){
+  let doc = new DOMParser().parseFromString(text, type || 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) doc = new DOMParser().parseFromString(text, 'text/html');
+  return doc;
+}
+function getFile(zip, path){
+  if (!path) return null;
+  return zip.file(path) || zip.file(new RegExp('^' + path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'))[0] || null;
+}
+async function parseEpub(buf){
+  const zip = await JSZip.loadAsync(buf);
+  const cf = getFile(zip, 'META-INF/container.xml');
+  if (!cf) throw new Error('This file doesn\'t look like an EPUB.');
+  const opfPath = tags(parseXML(await cf.async('text')), 'rootfile')[0].getAttribute('full-path');
+  const opf = parseXML(await getFile(zip, opfPath).async('text'));
+  const base = dirname(opfPath);
+  const manifest = {};
+  tags(opf, 'item').forEach(it => { manifest[it.getAttribute('id')] = { href: resolvePath(base, it.getAttribute('href')), type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || '' }; });
+  const meta = {
+    title: (tags(opf, 'title')[0]?.textContent || 'Untitled').trim(),
+    author: (tags(opf, 'creator')[0]?.textContent || '').trim(),
+    ident: (tags(opf, 'identifier')[0]?.textContent || '').trim(),
+  };
+  const tocTitles = {};
+  const navItem = Object.values(manifest).find(m => m.props.split(' ').includes('nav'));
+  try {
+    if (navItem && getFile(zip, navItem.href)){
+      const nd = parseXML(await getFile(zip, navItem.href).async('text'), 'application/xhtml+xml');
+      const navs = tags(nd, 'nav');
+      const nav = navs.find(n => (n.getAttribute('epub:type') || n.getAttribute('type') || '').includes('toc')) || navs[0];
+      if (nav) tags(nav, 'a').forEach(a => { const p = resolvePath(dirname(navItem.href), a.getAttribute('href')); const t = a.textContent.replace(/\s+/g, ' ').trim(); if (p && t && !tocTitles[p]) tocTitles[p] = t; });
+    }
+  } catch(e){ console.warn(e); }
+  const spineEl = tags(opf, 'spine')[0];
+  const ncxItem = manifest[spineEl?.getAttribute('toc')] || Object.values(manifest).find(m => m.type === 'application/x-dtbncx+xml');
+  try {
+    if (ncxItem && getFile(zip, ncxItem.href)){
+      const nx = parseXML(await getFile(zip, ncxItem.href).async('text'));
+      tags(nx, 'navPoint').forEach(np => { const t = tags(np, 'text')[0]?.textContent.replace(/\s+/g, ' ').trim(); const src = tags(np, 'content')[0]?.getAttribute('src'); const p = resolvePath(dirname(ncxItem.href), src); if (p && t && !tocTitles[p]) tocTitles[p] = t; });
+    }
+  } catch(e){ console.warn(e); }
+  const chapters = [];
+  for (const ref of tags(opf, 'itemref')){
+    const m = manifest[ref.getAttribute('idref')];
+    if (!m || !/x?html/.test(m.type) && !/\.x?html?$/i.test(m.href)) continue;
+    const f = getFile(zip, m.href); if (!f) continue;
+    const doc = parseXML(await f.async('text'), 'application/xhtml+xml');
+    const body = doc.body || tags(doc, 'body')[0];
+    const text = (body?.textContent || '').replace(/\s+/g, ' ').trim();
+    const heading = body ? tags(body, 'h1').concat(tags(body, 'h2'), tags(body, 'h3'))[0]?.textContent.replace(/\s+/g, ' ').trim() : '';
+    chapters.push({ href: m.href, title: tocTitles[m.href] || heading || '', len: text.length, peek: text.slice(0, 320), writer: findWriter(body, tocTitles[m.href] || heading || '') });
+  }
+  chapters.forEach((c, i) => { if (!c.title) c.title = 'Section ' + (i + 1); });
+  return { zip, manifest, meta, chapters };
+}
+
+/* ---------- App state ---------- */
+const state = { book: null, zip: null, manifest: null, cur: null, view: 'library', showShort: false, pick: null, logFilter: 'recent', blobCache: {} };
+const session = { asked: new Set(), hiddenAt: 0 };
+const SHORT = 1200;
+const bk = () => state.book?.bk;
+const chKey = i => bk() + '_' + i;
+
+function findWriter(body, title){
+  const clean = t => (t || '').replace(/\s+/g, ' ').trim().replace(/^by\s+/i, '').replace(/[.,;:]+$/, '');
+  const ok = t => t && t.length >= 3 && t.length <= 60 && !/[.!?]\s/.test(t) && /[A-Za-z]/.test(t);
+  if (!body) return '';
+  for (const el of body.querySelectorAll('*')){
+    const tag = (el.className && typeof el.className === 'string' ? el.className : el.getAttribute?.('class') || '') + ' ' + (el.id || '') + ' ' + (el.getAttribute?.('epub:type') || '');
+    if (/\b(author|byline|contrib|creator|writer)/i.test(tag)){ const t = clean(el.textContent); if (ok(t)) return t; }
+  }
+  const blocks = [...body.querySelectorAll('p,h1,h2,h3,h4,h5,h6,div')].filter(el => !el.querySelector('p,div,h1,h2,h3,h4,h5,h6')).slice(0, 10);
+  for (const el of blocks){ const raw = (el.textContent || '').replace(/\s+/g, ' ').trim(); const m = raw.match(/^by\s+(.{2,60})$/i); if (m && ok(clean(m[1]))) return clean(m[1]); }
+  const tm = (title || '').match(/\s+by\s+(.{3,60})$/i); if (tm && ok(clean(tm[1]))) return clean(tm[1]);
+  return '';
+}
+function writerOf(x){
+  const w = Store.get('w_' + x.book + '_' + x.ch)?.name;
+  if (w) return w;
+  const ch = x.book === bk() ? state.book?.chapters[x.ch] : null;
+  return x.writer || ch?.writer || '';
+}
+function sourceOf(x){
+  const title = (x.book === bk() ? state.book?.chapters[x.ch]?.title : '') || x.chTitle || 'Untitled piece';
+  const writer = writerOf(x);
+  const bookAuthor = x.bookAuthor || (x.book === bk() ? state.book?.author : '') || '';
+  return { title, writer, book: x.bookTitle || '', bookAuthor, line: writer || (bookAuthor ? bookAuthor : ''), };
+}
+function sourceText(x){ const s = sourceOf(x); return '“' + s.title + '”' + (s.writer ? ' by ' + s.writer : '') + (s.book ? ', in ' + s.book + (!s.writer && s.bookAuthor ? ' (' + s.bookAuthor + ')' : '') : ''); }
+function sourceEl(x, cls){
+  const s = sourceOf(x);
+  return h('div', {class: cls || 'srcline'}, h('b', {text: s.title}), s.writer ? h('span', {class:'by', text: s.writer}) : null, s.book ? h('span', {class:'bk', text: s.book + (!s.writer && s.bookAuthor ? ' · ' + s.bookAuthor : '')}) : null);
+}
+async function openFromHl(x){
+  if (x.book !== bk()){ try { const rec = await BookDB.get(x.book); if (!rec){ toast('That book is not on this device.'); return; } await loadBookRecord(rec); } catch(e){ toast('Could not open that book.'); return; } }
+  openChapter(x.ch, 'quote', x.id);
+}
+async function loadBookRecord(rec){
+  $('#loading').classList.remove('hidden');
+  try {
+    const parsed = await parseEpub(rec.buf);
+    Object.values(state.blobCache).forEach(u => URL.revokeObjectURL(u)); state.blobCache = {};
+    state.zip = parsed.zip; state.manifest = parsed.manifest;
+    state.book = { bk: rec.bk, title: rec.title, author: rec.author, chapters: (rec.chapters || parsed.chapters).map((c, i) => ({ ...c, writer: c.writer || parsed.chapters[i]?.writer || '' })) };
+    lsSet('cr.currentBook', rec.bk);
+    state.cur = null; $('[data-tab=reader]').disabled = true;
+    pickRandom();
+    show('home');
+    startSession();
+  } catch(e){ console.error(e); toast(e.message || 'Could not open that file.'); }
+  finally { $('#loading').classList.add('hidden'); }
+}
+async function importFile(file){
+  if (!file) return;
+  $('#loading').classList.remove('hidden');
+  try {
+    const buf = await file.arrayBuffer();
+    const parsed = await parseEpub(buf);
+    const key = 'b' + hash((parsed.meta.ident || parsed.meta.title) + '|' + parsed.meta.title);
+    const rec = { bk: key, title: parsed.meta.title, author: parsed.meta.author, buf, chapters: parsed.chapters, added: Date.now() };
+    try { await BookDB.put(rec); } catch(e){ console.warn(e); toast('Couldn\'t save the book on this device; it will open for now.'); }
+    await loadBookRecord(rec);
+  } catch(e){ console.error(e); toast(e.message || 'Could not read that EPUB.'); $('#loading').classList.add('hidden'); }
+}
+$('#fileInput').addEventListener('change', e => { importFile(e.target.files[0]); e.target.value = ''; });
+$('#fileInput2').addEventListener('change', e => { closeSheets(); importFile(e.target.files[0]); e.target.value = ''; });
+
+/* ---------- Views ---------- */
+function show(view){
+  state.view = view;
+  ['library','home','reader','highlights','log'].forEach(v => $('#view-' + v).classList.toggle('hidden', v !== view));
+  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === view));
+  $('#tabbar').classList.toggle('hidden', view === 'library');
+  const inReader = view === 'reader';
+  $('#fontBtn').classList.toggle('hidden', !inReader);
+  $('#notesBtn').classList.toggle('hidden', !inReader);
+  $('#backBtn').classList.toggle('hidden', !inReader);
+  const tt = $('#topTitle');
+  tt.classList.toggle('reading', inReader);
+  tt.replaceChildren();
+  if (inReader) tt.append(h('small', {text: 'Now reading'}), state.book.chapters[state.cur].title);
+  else if (state.book && view !== 'library') tt.append(h('small', {text: 'Close Read'}), state.book.title);
+  else tt.append('Close Read');
+  setSync($('#syncStatus').textContent);
+  if (typeof applyPage === 'function') applyPage();
+  if (view === 'home') renderHome();
+  if (view === 'log') renderLog();
+  if (view === 'highlights') renderHighlights();
+  if (view === 'library') renderLibrary();
+  if (!inReader) window.scrollTo(0, 0);
+  hideSelbar();
+}
+$$('#tabbar button').forEach(b => b.addEventListener('click', () => { if (b.dataset.tab === 'reader' && state.cur != null) { show('reader'); restoreScroll(); } else show(b.dataset.tab); }));
+$('#backBtn').addEventListener('click', () => show('home'));
+
+async function renderLibrary(){
+  const list = $('#libList'); list.replaceChildren();
+  let books = []; try { books = await BookDB.list(); } catch {}
+  if (!books.length) return;
+  list.append(h('h3', {class:'section-h'}, 'On this device'));
+  books.sort((a,b) => b.added - a.added).forEach(b => list.append(
+    h('div', {class:'row'},
+      h('button', {class:'book-item', onclick: () => loadBookRecord(b)}, h('span', {class:'cover', text: (b.title || '?').trim()[0].toUpperCase()}), h('span', {style:'flex:1;min-width:0'}, h('b', {text: b.title}), h('span', {class:'muted', style:'font-size:13px', text: (b.author ? b.author + ' · ' : '') + (b.chapters?.length || 0) + ' sections'}))),
+      h('button', {class:'icon-btn', 'aria-label':'Remove from device', style:'margin-top:8px', onclick: async () => { await BookDB.del(b.bk); if (bk() === b.bk){ state.book = null; lsSet('cr.currentBook', null); } renderLibrary(); toast('Removed from this device. Your log is kept.'); }}, '✕'))
+  ));
+}
+
+/* ---------- Home ---------- */
+function chapterStats(i){
+  const k = bk(); const all = Store.all();
+  return {
+    guesses: all.filter(e => e.kind === 'guess' && e.book === k && e.ch === i),
+    reflects: all.filter(e => e.kind === 'reflect' && e.book === k && e.ch === i),
+    hls: all.filter(e => e.kind === 'hl' && e.book === k && e.ch === i),
+    note: Store.get('n_' + chKey(i)),
+  };
+}
+function pickRandom(){
+  const chs = state.book.chapters;
+  const long = chs.map((c,i) => i).filter(i => chs[i].len >= SHORT);
+  const pool0 = long.length ? long : chs.map((c,i) => i);
+  const untouched = pool0.filter(i => !chapterStats(i).guesses.length && i !== state.pick);
+  const pool = untouched.length ? untouched : pool0.filter(i => i !== state.pick);
+  const p = pool.length ? pool : pool0;
+  state.pick = p[Math.floor(Math.random() * p.length)];
+}
+const readMins = len => Math.max(1, Math.round(len / 5.5 / 230)) + ' min read';
+function latestGuess(i){ return chapterStats(i).guesses.sort((a,b) => b.ts - a.ts)[0]; }
+function renderHome(){
+  if (!state.book) return;
+  const chs = state.book.chapters;
+  const last = lsGet('cr.last.' + bk(), null);
+  renderStories($('#homeStories'));
+  const now = $('#nowCard'); now.replaceChildren(doodle(0, 'big'));
+  const hasNow = last != null && chs[last];
+  if (hasNow){
+    const pos = Math.min(1, Math.max(0, lsGet('cr.pos.' + bk() + '_' + last, 0)));
+    const g = latestGuess(last); const done = chapterStats(last).reflects.length;
+    now.append(
+      h('div', {class:'eyebrow', text:'Now reading'}),
+      h('h2', {text: chs[last].title}),
+      h('div', {class:'meta', text: state.book.title + ' · section ' + (last + 1) + ' · ' + (done ? 'finished' : Math.round(pos * 100) + '% read')}),
+      h('div', {class:'bar'}, h('i', {style:'width:' + (done ? 100 : Math.round(pos * 100)) + '%'})),
+      h('div', {class:'guess'}, g ? ['Your guess: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})] : 'No guess recorded yet.'),
+      h('button', {class:'btn primary', onclick: () => openChapter(last, 'open')}, done ? 'Open again' : 'Continue reading'));
+  } else {
+    now.append(
+      h('div', {class:'eyebrow', text:'Now reading'}),
+      h('h2', {text: 'Nothing yet'}),
+      h('div', {class:'meta', text: 'Pick a piece below, or let chance decide.'}));
+  }
+  renderShelf();
+  $('#bookTitle').textContent = 'Pieces in ' + state.book.title;
+  const grid = $('#chList'); grid.replaceChildren();
+  let shortCount = 0;
+  chs.forEach((c, i) => {
+    const short = c.len < SHORT; if (short) shortCount++;
+    if (short && !state.showShort) return;
+    const s = chapterStats(i); const g = s.guesses.sort((a,b) => b.ts - a.ts)[0];
+    const ft = [h('span', {text: readMins(c.len)})];
+    if (g) ft.unshift(h('span', {class:'gb', text: catNum(g.cat)}));
+    if (s.reflects.length) ft.push(h('span', {text:'✓ read'}));
+    if (s.hls.length) ft.push(h('span', {text: s.hls.length + ' hl'}));
+    grid.append(h('button', {class:'tile' + (short ? ' short' : ''), style: short ? null : 'background:' + tileColor(i) + ';color:' + tileFg(i), onclick: () => openChapter(i, 'open')},
+      short ? null : doodle(i), h('span', {class:'no', text: i + 1}), h('span', {class:'tt', text: c.title}), h('span', {class:'ft'}, ft)));
+  });
+  $('#toggleShort').textContent = shortCount ? (state.showShort ? 'Hide short sections' : 'Show ' + shortCount + ' short sections (cover, contents, notes…)') : '';
+  $('#toggleShort').classList.toggle('hidden', !shortCount);
+}
+// Flat, cover-like colors with ink outlines (each entry: background, text)
+const TILE_COLORS = [['#3B6EA8','#fff'],['#FFFFFF','#151515'],['#A9C6E6','#151515'],['#0B3D91','#fff'],['#E8F1FF','#151515'],['#17A398','#fff'],['#6A93C2','#fff'],['#FFFFFF','#151515'],['#F28AB2','#151515'],['#3B6EA8','#fff'],['#6C4E7B','#fff'],['#DDF2EF','#151515']];
+const tileColor = i => TILE_COLORS[((i % TILE_COLORS.length) + TILE_COLORS.length) % TILE_COLORS.length][0];
+const tileFg = i => TILE_COLORS[((i % TILE_COLORS.length) + TILE_COLORS.length) % TILE_COLORS.length][1];
+// Small hand-drawn doodles (our own static SVG)
+const DOODLES = [
+  '<circle cx="20" cy="20" r="7"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/>',
+  '<path d="M26 6a14 14 0 1 0 8 22A11 11 0 0 1 26 6z"/>',
+  '<path d="M3 16q4.2-5 8.5 0t8.5 0 8.5 0 8.5 0M3 26q4.2-5 8.5 0t8.5 0 8.5 0 8.5 0"/>',
+  '<path d="M20 20m0 0a2 2 0 1 1 2 2a5 5 0 1 1-5-5a8 8 0 1 1 8 8a11 11 0 1 1-11-11"/>',
+  '<path d="M10 28h20a6 6 0 0 0 0-12a9 9 0 0 0-17-2a7 7 0 0 0-3 14z"/>',
+  '<path d="M20 4l4.5 10.5L36 16l-8.5 7.5L30 35l-10-6-10 6 2.5-11.5L4 16l11.5-1.5z"/>',
+  '<path d="M8 32C8 18 18 8 32 8C32 22 22 32 8 32zM8 32L22 18"/>',
+  '<path d="M4 22q6-10 16-10t16 10q-6 8-16 8T4 22z"/><circle cx="20" cy="21" r="4"/>',
+  '<path d="M12 14h16v10a8 8 0 0 1-16 0zM28 17h3a3 3 0 0 1 0 6h-3M14 9q2-3 0-5M20 9q2-3 0-5M26 9q2-3 0-5"/>',
+];
+function doodle(i, cls){ const s = document.createElement('span'); s.className = 'doodle ' + (cls || ''); s.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DOODLES[((i % DOODLES.length) + DOODLES.length) % DOODLES.length] + '</svg>'; return s; }
+async function renderShelf(){
+  const shelf = $('#shelf');
+  let books = []; try { books = await BookDB.list(); } catch {}
+  if (!books.length && state.book) books = [{ bk: state.book.bk, title: state.book.title, author: state.book.author, chapters: state.book.chapters, added: 0 }];
+  books.sort((a,b) => (b.added || 0) - (a.added || 0));
+  shelf.replaceChildren(...books.map((b, i) => h('button', {class:'book-tile' + (b.bk === bk() ? ' on' : ''), onclick: () => { if (b.bk !== bk()) loadBookRecord(b); }},
+      h('div', {class:'cov', style:'background:' + tileColor(i * 3 + 2) + ';color:' + tileFg(i * 3 + 2)}, doodle(i + 4, 'sm'), h('b', {text: b.title}), h('small', {text: b.author || ''})),
+      h('div', {class:'lbl', text: b.bk === bk() ? 'Open now' : (b.chapters?.length || 0) + ' sections'}))),
+    h('label', {class:'book-tile add'}, h('div', {class:'cov'}, '+', h('input', {type:'file', style:'position:absolute;inset:0;opacity:0', onchange: e => { importFile(e.target.files[0]); e.target.value = ''; }})), h('div', {class:'lbl', text:'Add a book'})));
+}
+$('#toggleShort').addEventListener('click', () => { state.showShort = !state.showShort; renderHome(); });
+function openRandom(){
+  if (!state.book) return;
+  const prev = state.pick; state.pick = state.cur;
+  pickRandom();
+  if (state.pick == null) state.pick = prev;
+  openChapter(state.pick, 'open');
+}
+$('#randomBtn').addEventListener('click', openRandom);
+$('#randomCh').addEventListener('click', openRandom);
+
+/* ---------- Sheets ---------- */
+function openSheet(id){
+  $$('#sheetBackdrop .sheet').forEach(s => s.classList.toggle('hidden', s.id !== id));
+  $('#sheetBackdrop').classList.add('open');
+  hideSelbar();
+}
+const sheetOpen = () => $('#sheetBackdrop').classList.contains('open');
+const openSheetId = () => sheetOpen() ? $$('#sheetBackdrop .sheet').find(s => !s.classList.contains('hidden'))?.id : null;
+function closeSheets(){ $('#sheetBackdrop').classList.remove('open'); }
+$$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+$('#sheetBackdrop').addEventListener('click', e => {
+  if (e.target !== e.currentTarget) return;
+  if (['sheet-guess','sheet-session'].includes(openSheetId())) return; // these need an answer
+  closeSheets();
+});
+// Android back button: returns true when handled
+window.__back = function(){
+  if (!$('#reels').classList.contains('hidden')){ closeReels(); return true; }
+  const id = openSheetId();
+  if (id === 'sheet-guess'){ closeSheets(); show('home'); return true; }
+  if (id){ closeSheets(); return true; }
+  if (state.view === 'reader' || state.view === 'log' || state.view === 'highlights'){ show(state.book ? 'home' : 'library'); return true; }
+  if (state.view === 'library' && state.book){ show('home'); return true; }
+  return false;
+};
+
+/* ---------- Session ----------
+   A new session starts when the app opens or after 30+ minutes away.
+   No pop-up then: the guess question appears once a piece is chosen
+   (and again for the open piece if a new session starts while reading). */
+function startSession(){ session.asked = new Set(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ session.hiddenAt = Date.now(); if (Drive.dirty) Drive.write(); return; }
+  Drive.pull();
+  if (session.hiddenAt && Date.now() - session.hiddenAt > 30 * 60 * 1000 && state.book){
+    session.hiddenAt = 0;
+    startSession();
+    if (state.view === 'reader' && state.cur != null) askGuess(state.cur, 'session');
+  }
+});
+
+/* ---------- Guess ---------- */
+let guessChoice = null, guessFor = null;
+function renderCatButtons(container, selected, onPick){
+  container.replaceChildren();
+  cats().forEach(c => container.append(
+    h('button', {class: 'cat' + (selected === c.id ? ' on' : ''), type:'button', onclick: () => onPick(c.id)},
+      h('span', {class:'num', text: c.num}), h('span', {class:'lbl'}, h('b', {text: c.short}), h('small', {text: c.label})))
+  ));
+}
+function askGuess(i, trigger){
+  guessFor = { i, trigger }; guessChoice = null;
+  const ch = state.book.chapters[i];
+  $('#guessEyebrow').textContent = trigger === 'session' ? 'New session · before you read' : 'Before you read';
+  $('#guessTitle').textContent = ch.title;
+  $('#guessWhy').value = '';
+  $('#guessPeek').textContent = ch.peek ? ch.peek + '…' : '(no text preview)';
+  $('.peek').open = false;
+  $('#guessSave').disabled = true;
+  const pick = id => { guessChoice = id; $('#guessSave').disabled = false; renderCatButtons($('#guessCats'), id, pick); };
+  renderCatButtons($('#guessCats'), null, pick);
+  $('#content').classList.add('veiled');
+  openSheet('sheet-guess');
+}
+$('#guessSave').addEventListener('click', () => {
+  const { i, trigger } = guessFor; const c = catById(guessChoice); const ts = Date.now();
+  Store.put('g_' + chKey(i) + '_' + ts, { kind:'guess', book: bk(), bookTitle: state.book.title, ch: i, chTitle: state.book.chapters[i].title, cat: c.id, catLabel: c.short, why: $('#guessWhy').value.trim(), trigger, ts });
+  session.asked.add(i);
+  closeSheets();
+  $('#content').classList.remove('veiled');
+  updateGuessUI();
+  toast('Guess recorded: ' + c.short);
+});
+$('#guessCancel').addEventListener('click', () => { closeSheets(); show('home'); });
+
+/* ---------- Reader ---------- */
+async function blobUrl(path){
+  if (state.blobCache[path]) return state.blobCache[path];
+  const f = getFile(state.zip, path); if (!f) return null;
+  const type = Object.values(state.manifest).find(m => m.href === path)?.type || '';
+  const u = URL.createObjectURL(new Blob([await f.async('uint8array')], { type }));
+  return (state.blobCache[path] = u);
+}
+async function renderChapter(i){
+  const ch = state.book.chapters[i];
+  const doc = parseXML(await getFile(state.zip, ch.href).async('text'), 'application/xhtml+xml');
+  const body = doc.body || tags(doc, 'body')[0];
+  const dir = dirname(ch.href);
+  ['script','style','link','meta','iframe','object','embed','form','input','button','base','title','head'].forEach(t => tags(body, t).forEach(n => n.remove()));
+  for (const el of [body, ...body.getElementsByTagName('*')]){
+    for (const a of [...el.attributes]){ const n = a.name.toLowerCase(); if (n.startsWith('on') || n === 'style' || (/href|src/.test(n) && /^\s*javascript:/i.test(a.value))) el.removeAttribute(a.name); }
+  }
+  for (const img of tags(body, 'img')){ const p = resolvePath(dir, img.getAttribute('src')); const u = p && await blobUrl(p); if (u) img.setAttribute('src', u); else img.remove(); img.removeAttribute('srcset'); }
+  for (const im of tags(body, 'image')){ const raw = im.getAttribute('href') || im.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); const p = resolvePath(dir, raw); const u = p && await blobUrl(p); if (u){ im.setAttribute('href', u); im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', u); } }
+  for (const a of tags(body, 'a')){
+    const href = a.getAttribute('href'); if (!href) continue;
+    if (/^https:\/\//i.test(href)){ a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); continue; }
+    if (/^[a-z]+:/i.test(href)){ a.removeAttribute('href'); continue; }
+    a.setAttribute('data-href', href); a.setAttribute('href', '#');
+  }
+  $('#content').replaceChildren(...[...body.childNodes].map(n => document.importNode(n, true)));
+}
+$('#content').addEventListener('click', e => {
+  const m = e.target.closest('mark[data-id]');
+  const a = e.target.closest('a[data-href]');
+  if (a){
+    e.preventDefault();
+    const href = a.getAttribute('data-href'); const [path, frag] = href.split('#');
+    const target = path ? resolvePath(dirname(state.book.chapters[state.cur].href), path) : state.book.chapters[state.cur].href;
+    const idx = state.book.chapters.findIndex(c => c.href === target);
+    if (idx === state.cur || !path){ if (frag){ const t = document.getElementById(frag) || $('#content [name="' + CSS.escape(frag) + '"]'); t?.scrollIntoView({behavior:'smooth'}); } }
+    else if (idx >= 0) openChapter(idx, 'open');
+    return;
+  }
+  if (m && getSelection().isCollapsed) openHl(m.dataset.id);
+});
+
+async function openChapter(i, trigger, focusHl){
+  closeSheets();
+  saveScroll();
+  state.cur = i;
+  lsSet('cr.last.' + bk(), i);
+  $('[data-tab=reader]').disabled = false;
+  $('#content').classList.add('veiled');
+  try { await renderChapter(i); } catch(e){ console.error(e); $('#content').replaceChildren(h('p', {class:'muted', text:'This section could not be displayed.'})); }
+  show('reader');
+  $('#readerEyebrow').textContent = 'Section ' + (i + 1) + ' of ' + state.book.chapters.length + ' · ' + readMins(state.book.chapters[i].len);
+  $('#readerTitle').textContent = state.book.chapters[i].title;
+  applyHighlights();
+  updateGuessUI();
+  renderReflect();
+  $('#prevCh').disabled = i <= 0; $('#nextCh').disabled = i >= state.book.chapters.length - 1;
+  if (trigger === 'quote'){
+    // opened from a highlight: go straight to the passage, no guess prompt
+    $('#content').classList.remove('veiled');
+    const mk = focusHl && document.querySelector('#content mark[data-id="' + focusHl + '"]');
+    if (mk) requestAnimationFrame(() => { mk.scrollIntoView({block:'center'}); mk.classList.add('flash'); setTimeout(() => mk.classList.remove('flash'), 1600); });
+    else restoreScroll();
+  }
+  else if (session.asked.has(i)){ $('#content').classList.remove('veiled'); restoreScroll(); }
+  else { window.scrollTo(0, 0); askGuess(i, trigger); }
+}
+$('#prevCh').addEventListener('click', () => state.cur > 0 && openChapter(state.cur - 1, 'open'));
+$('#nextCh').addEventListener('click', () => state.cur < state.book.chapters.length - 1 && openChapter(state.cur + 1, 'open'));
+
+function updateGuessUI(){
+  if (state.cur == null) return;
+  const g = latestGuess(state.cur); const pill = $('#guessPill');
+  if (g){ pill.replaceChildren('Your guess: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})); pill.classList.remove('hidden'); }
+  else pill.classList.add('hidden');
+  $('#endGuess').textContent = g ? 'Before reading you guessed ' + catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel) + (g.why ? ' — "' + g.why + '"' : '') : '';
+}
+let reflectChoice = null;
+function renderReflect(){
+  reflectChoice = null; $('#reflectWhy').value = ''; $('#reflectSave').disabled = true;
+  const r = chapterStats(state.cur).reflects.sort((a,b) => b.ts - a.ts)[0];
+  $('#reflectDone').classList.toggle('hidden', !r);
+  if (r) $('#reflectDone').textContent = 'Last recorded ' + fmtTime(r.ts) + ': ' + catName(r.cat, r.catLabel) + '. You can record again if your reading changes.';
+  const pick = id => { reflectChoice = id; $('#reflectSave').disabled = false; renderCatButtons($('#reflectCats'), id, pick); };
+  renderCatButtons($('#reflectCats'), null, pick);
+}
+$('#reflectSave').addEventListener('click', () => {
+  const i = state.cur, c = catById(reflectChoice), ts = Date.now(), g = latestGuess(i);
+  Store.put('r_' + chKey(i) + '_' + ts, { kind:'reflect', book: bk(), bookTitle: state.book.title, ch: i, chTitle: state.book.chapters[i].title, cat: c.id, catLabel: c.short, why: $('#reflectWhy').value.trim(), guessCat: g?.cat || null, ts });
+  renderReflect();
+  toast(g ? (g.cat === c.id ? 'Your guess matched.' : 'Recorded — different from your guess.') : 'Reflection recorded.');
+});
+
+/* reading settings: font, alignment, size, line spacing */
+const FONTS = [
+  {id:'literata', name:'Literata', stack:'Literata,Georgia,serif'},
+  {id:'palatino', name:'Palatino', stack:'"Palatino Linotype",Palatino,"Book Antiqua",Pagella,serif'},
+  {id:'garamond', name:'Garamond', stack:'"EB Garamond",Garamond,Georgia,serif'},
+  {id:'source', name:'Source Serif', stack:'"Source Serif 4",Georgia,serif'},
+  {id:'georgia', name:'Georgia', stack:'Georgia,"Noto Serif",serif'},
+  {id:'inter', name:'Inter (sans)', stack:'Inter,-apple-system,system-ui,sans-serif'},
+];
+const SIZES = [15, 16, 17, 18, 19, 20, 21, 23, 25, 28];
+const rs = Object.assign({ font: 'literata', align: 'left', size: 4, lh: '1.7', page: 'white' }, lsGet('cr.reading', {}));
+if (typeof lsGet('cr.size', null) === 'number' && !lsGet('cr.reading', null)) rs.size = [1,3,4,6,7][lsGet('cr.size', 2)] ?? 4;
+function applyReading(){
+  const root = document.documentElement.style;
+  root.setProperty('--rfont', (FONTS.find(f => f.id === rs.font) || FONTS[0]).stack);
+  root.setProperty('--align', rs.align);
+  root.setProperty('--fs', SIZES[rs.size] + 'px');
+  root.setProperty('--lh', rs.lh);
+  applyPage();
+  $$('#pageSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === rs.page));
+  lsSet('cr.reading', rs);
+  $('#fontList').replaceChildren(...FONTS.map(f => h('button', {class:'font-opt' + (f.id === rs.font ? ' on' : ''), onclick: () => { rs.font = f.id; applyReading(); }},
+    h('b', {style:'font-family:' + f.stack, text:'Aa Gg'}), h('small', {text: f.name}))));
+  $$('#alignSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === rs.align));
+  $$('#lhSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === rs.lh));
+  $('#sizeVal').textContent = 'Size ' + SIZES[rs.size];
+  $('#sizeDown').disabled = rs.size <= 0; $('#sizeUp').disabled = rs.size >= SIZES.length - 1;
+}
+$$('#alignSeg button').forEach(b => b.addEventListener('click', () => { rs.align = b.dataset.v; applyReading(); }));
+$$('#lhSeg button').forEach(b => b.addEventListener('click', () => { rs.lh = b.dataset.v; applyReading(); }));
+$$('#pageSeg button').forEach(b => b.addEventListener('click', () => { rs.page = b.dataset.v; applyReading(); }));
+function applyPage(){ document.documentElement.style.setProperty('--pagebg', rs.page === 'grey' ? '#f3f2ee' : '#fff'); document.body.classList.toggle('page-grey', rs.page === 'grey' && state.view === 'reader'); }
+$('#sizeDown').addEventListener('click', () => { rs.size = Math.max(0, rs.size - 1); applyReading(); });
+$('#sizeUp').addEventListener('click', () => { rs.size = Math.min(SIZES.length - 1, rs.size + 1); applyReading(); });
+$('#fontBtn').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
+$('#openReadingSettings').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
+applyReading();
+function saveScroll(){ if (state.view === 'reader' && state.cur != null) lsSet('cr.pos.' + chKey(state.cur), window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)); }
+function restoreScroll(){ const r = lsGet('cr.pos.' + chKey(state.cur), 0); requestAnimationFrame(() => window.scrollTo(0, r * (document.body.scrollHeight - window.innerHeight))); }
+let scrollT; window.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(saveScroll, 300); }, {passive:true});
+
+/* ---------- Highlights ---------- */
+function textOffset(root, node, off){ const r = document.createRange(); r.setStart(root, 0); r.setEnd(node, off); return r.toString().length; }
+function wrapRange(root, start, end, id, hasNote){
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let pos = 0, n; const parts = [];
+  while ((n = w.nextNode())){ const len = n.data.length; const s = Math.max(start, pos), e = Math.min(end, pos + len); if (s < e) parts.push([n, s - pos, e - pos]); pos += len; if (pos >= end) break; }
+  for (const [node, a, b] of parts){
+    if (!node.data.slice(a, b).trim()) continue;
+    let t = node; if (a > 0) t = t.splitText(a); if (b - a < t.data.length) t.splitText(b - a);
+    const m = document.createElement('mark'); m.dataset.id = id; if (hasNote) m.className = 'has-note';
+    t.parentNode.insertBefore(m, t); m.appendChild(t);
+  }
+}
+function applyHighlights(){
+  const art = $('#content');
+  art.querySelectorAll('mark[data-id]').forEach(m => m.replaceWith(...m.childNodes));
+  art.normalize();
+  const full = art.textContent;
+  chapterStats(state.cur).hls.forEach(hl => {
+    let s = hl.start;
+    if (full.slice(s, s + hl.text.length) !== hl.text){ s = full.indexOf(hl.text); if (s < 0) return; }
+    wrapRange(art, s, s + hl.text.length, hl.id, !!hl.comment);
+  });
+}
+let lastRange = null;
+function hideSelbar(){ $('#selbar').classList.add('hidden'); }
+document.addEventListener('selectionchange', () => {
+  clearTimeout(document._selT);
+  document._selT = setTimeout(() => {
+    const sel = getSelection(); const art = $('#content');
+    if (state.view === 'reader' && !sheetOpen() && sel.rangeCount && !sel.isCollapsed && art.contains(sel.anchorNode) && art.contains(sel.focusNode) && sel.toString().trim()){
+      lastRange = sel.getRangeAt(0).cloneRange(); $('#selbar').classList.remove('hidden');
+    } else hideSelbar();
+  }, 150);
+});
+function makeHighlight(withComment){
+  if (!lastRange) return;
+  const art = $('#content');
+  const start = textOffset(art, lastRange.startContainer, lastRange.startOffset);
+  const end = textOffset(art, lastRange.endContainer, lastRange.endOffset);
+  const text = art.textContent.slice(start, end);
+  if (!text.trim()) return;
+  const ts = Date.now(); const id = 'h_' + chKey(state.cur) + '_' + ts;
+  Store.put(id, { kind:'hl', book: bk(), bookTitle: state.book.title, bookAuthor: state.book.author || '', writer: writerOf({ book: bk(), ch: state.cur }), ch: state.cur, chTitle: state.book.chapters[state.cur].title, start, text, comment: '', ts });
+  getSelection().removeAllRanges(); lastRange = null; hideSelbar();
+  applyHighlights();
+  if (withComment) openHl(id); else toast('Highlighted');
+}
+['pointerdown','mousedown'].forEach(ev => $('#selbar').addEventListener(ev, e => e.preventDefault()));
+$('#selHl').addEventListener('click', () => makeHighlight(false));
+$('#selComment').addEventListener('click', () => makeHighlight(true));
+let hlOpen = null;
+function refreshReel(id){
+  if ($('#reels').classList.contains('hidden')) return;
+  const i = reelItems.findIndex(x => x.id === id); if (i < 0) return;
+  const pos = $('#reelsScroll').scrollTop;
+  reelItems[i] = { id, ...Store.get(id) };
+  openReels(reelItems, i);
+  requestAnimationFrame(() => { $('#reelsScroll').scrollTop = pos; });
+}
+function openHl(id){
+  const hl = Store.get(id); if (!hl) return;
+  hlOpen = id; $('#hlQuote').textContent = hl.text; $('#hlComment').value = hl.comment || ''; $('#hlWriter').value = writerOf(hl); $('#hlSrc').textContent = '— ' + sourceText(hl);
+  openSheet('sheet-hl');
+  setTimeout(() => $('#hlComment').focus(), 250);
+}
+$('#hlSave').addEventListener('click', () => { const hl = Store.get(hlOpen); if (hl){ const w = $('#hlWriter').value.trim(); if (w !== writerOf(hl)) Store.put('w_' + hl.book + '_' + hl.ch, { kind:'writer', book: hl.book, ch: hl.ch, name: w, ts: Date.now() }); Store.put(hlOpen, {...hl, comment: $('#hlComment').value.trim()}); } closeSheets(); if (state.view === 'reader') applyHighlights(); refreshReel(hlOpen); toast('Saved'); });
+$('#hlDelete').addEventListener('click', () => { Store.del(hlOpen); closeSheets(); if (state.view === 'reader') applyHighlights(); if (!$('#reels').classList.contains('hidden')) closeReels(); toast('Highlight deleted'); });
+
+/* ---------- Notes ---------- */
+let noteT;
+$('#notesBtn').addEventListener('click', () => {
+  const i = state.cur; const n = Store.get('n_' + chKey(i));
+  $('#notesTitle').textContent = state.book.chapters[i].title;
+  $('#notesText').value = n?.text || '';
+  $('#notesSaved').textContent = n ? 'Last saved ' + fmtTime(n.updated) : ' ';
+  const list = $('#notesHl'); list.replaceChildren();
+  const hls = chapterStats(i).hls.sort((a,b) => a.start - b.start);
+  $('#notesHlHead').classList.toggle('hidden', !hls.length);
+  hls.forEach(hl => list.append(h('div', {class:'post', style:'cursor:pointer;padding:10px 0', onclick: () => openHl(hl.id)}, h('q', {text: hl.text, style:'margin-top:0'}), hl.comment ? h('div', {class:'body', text: hl.comment}) : null)));
+  openSheet('sheet-notes');
+});
+$('#notesText').addEventListener('input', () => {
+  clearTimeout(noteT); $('#notesSaved').textContent = 'Saving…';
+  const i = state.cur, text = $('#notesText').value;
+  noteT = setTimeout(() => { const prev = Store.get('n_' + chKey(i)); Store.put('n_' + chKey(i), { ...(prev || {}), kind:'note', book: bk(), bookTitle: state.book.title, ch: i, chTitle: state.book.chapters[i].title, text, ts: prev?.ts || Date.now() }); $('#notesSaved').textContent = 'Saved ' + fmtTime(Date.now()); }, 700);
+});
+
+/* ---------- Log: a private social feed of your reading ---------- */
+const SORTS = [['recent','Recent activity'],['order','Book order'],['open','Not yet reflected']];
+const openThreads = new Set();
+const openPieces = new Set();
+function logEntries(){
+  const k = bk();
+  return Store.all().filter(e => e.kind && e.kind !== 'settings' && e.kind !== 'writer' && (!k || e.book === k) && !(e.kind === 'note' && !e.text?.trim()));
+}
+const entryTime = e => Math.max(e.ts || 0, e.updated || 0, ...(e.replies || []).map(r => r.ts));
+function pieceGroups(){
+  const all = logEntries();
+  const groups = new Map();
+  all.forEach(e => {
+    if (!groups.has(e.ch)) groups.set(e.ch, { ch: e.ch, title: state.book?.chapters[e.ch]?.title || e.chTitle, items: [], hls: 0 });
+    const g = groups.get(e.ch);
+    if (e.kind === 'hl') g.hls++; else g.items.push(e);
+  });
+  for (const g of groups.values()){
+    g.items.sort((a, b) => a.ts - b.ts);
+    g.guesses = g.items.filter(e => e.kind === 'guess');
+    g.reflects = g.items.filter(e => e.kind === 'reflect');
+    g.lastGuess = g.guesses[g.guesses.length - 1];
+    g.lastReflect = g.reflects[g.reflects.length - 1];
+    g.note = g.items.find(e => e.kind === 'note');
+    g.last = Math.max(0, ...g.items.map(entryTime));
+  }
+  return [...groups.values()].filter(g => g.items.length);
+}
+function renderLog(){
+  const groups = pieceGroups();
+  const entries = groups.flatMap(g => g.items);
+  const guesses = entries.filter(e => e.kind === 'guess');
+  const compared = groups.filter(g => g.lastReflect?.guessCat);
+  const matched = compared.filter(g => g.lastReflect.guessCat === g.lastReflect.cat).length;
+  $('#stats').replaceChildren(
+    h('div', {class:'stat'}, h('b', {text: groups.length}), h('span', {text:'Pieces'})),
+    h('div', {class:'stat'}, h('b', {text: guesses.length}), h('span', {text:'Guesses'})),
+    h('div', {class:'stat'}, h('b', {text: compared.length ? matched + '/' + compared.length : '–'}), h('span', {text:'Matched'})),
+    h('div', {class:'stat'}, h('b', {text: groups.filter(g => g.note).length}), h('span', {text:'Notes'})),
+  );
+  if (!SORTS.some(([f]) => f === state.logFilter)) state.logFilter = 'recent';
+  $('#logChips').replaceChildren(...SORTS.map(([f, l]) => h('button', {class:'chip' + (state.logFilter === f ? ' on' : ''), onclick: () => { state.logFilter = f; renderLog(); }}, l)));
+  let shown = groups;
+  if (state.logFilter === 'order') shown = [...groups].sort((a, b) => a.ch - b.ch);
+  else if (state.logFilter === 'open') shown = groups.filter(g => !g.lastReflect).sort((a, b) => b.last - a.last);
+  else shown = [...groups].sort((a, b) => b.last - a.last);
+  const list = $('#logList'); list.replaceChildren();
+  if (!shown.length){ list.append(h('div', {class:'empty', text: state.logFilter === 'open' && groups.length ? 'Every piece you have guessed at has a reflection.' : 'Nothing here yet. Open a piece and record your guess; it will appear here.'})); return; }
+  shown.forEach(g => list.append(renderPiece(g)));
+}
+function renderPiece(g){
+  const open = openPieces.has(g.ch);
+  const status = h('div', {class:'pc-status'});
+  if (g.lastGuess) status.append(h('span', {class:'pc-tag'}, 'Guessed ', h('b', {text: catNum(g.lastGuess.cat) + ' · ' + catName(g.lastGuess.cat, g.lastGuess.catLabel)})));
+  if (g.lastReflect){
+    const r = g.lastReflect, ok = r.guessCat && r.guessCat === r.cat;
+    status.append(h('span', {class:'pc-tag' + (r.guessCat ? (ok ? ' ok' : ' miss') : '')}, 'Found ', h('b', {text: catNum(r.cat) + ' · ' + catName(r.cat, r.catLabel)}), r.guessCat ? (ok ? ' ✓' : ' ✗') : ''));
+  } else if (g.lastGuess) status.append(h('span', {class:'pc-tag pending', text:'Not reflected yet'}));
+  const counts = [g.guesses.length && (g.guesses.length + (g.guesses.length === 1 ? ' guess' : ' guesses')), g.reflects.length && (g.reflects.length + (g.reflects.length === 1 ? ' reflection' : ' reflections')), g.note && 'note', g.hls && (g.hls + (g.hls === 1 ? ' highlight' : ' highlights'))].filter(Boolean).join(' · ');
+  const card = h('div', {class:'piece-card'},
+    h('div', {class:'pc-head', onclick: () => { open ? openPieces.delete(g.ch) : openPieces.add(g.ch); renderLog(); }},
+      h('span', {class:'pc-badge', style:'background:' + tileColor(g.ch) + ';color:' + tileFg(g.ch), text: g.ch + 1}),
+      h('div', {class:'pc-title'}, h('b', {text: g.title}), h('span', {text: counts + ' · ' + ago(g.last)})),
+      h('span', {class:'pc-chev', text: open ? '−' : '+'})),
+    status);
+  if (open){
+    const tl = h('div', {class:'pc-timeline'});
+    g.items.forEach(e => tl.append(renderPost(e, true)));
+    card.append(tl, h('div', {class:'pc-foot'},
+      h('button', {class:'btn', onclick: () => state.book && openChapter(g.ch, 'open')}, 'Open piece'),
+      g.hls ? h('button', {class:'btn ghost', onclick: () => { const list = allHighlights().filter(x => x.ch === g.ch); if (list.length) openReels(list, 0); }}, 'See highlights') : null));
+  }
+  return card;
+}
+function renderPost(e, compact){
+  const title = state.book?.chapters[e.ch]?.title || e.chTitle;
+  const what = { guess: 'recorded a guess', reflect: 'reflected after reading', hl: 'highlighted a passage', note: 'wrote a note' }[e.kind];
+  const when = e.kind === 'note' ? 'edited ' + ago(e.updated || e.ts) : ago(e.ts) + (e.kind === 'guess' ? (e.trigger === 'session' ? ' · at session start' : ' · on opening') : '');
+  const content = h('div', {class:'content'});
+  if (e.kind === 'guess') content.append(h('div', {class:'catline'}, h('b', {text: catNum(e.cat) + ' · ' + catName(e.cat, e.catLabel)})), e.why ? h('div', {class:'body', text: e.why}) : '');
+  if (e.kind === 'reflect') content.append(
+    h('div', {class:'catline'}, 'Found ', h('b', {text: catNum(e.cat) + ' · ' + catName(e.cat, e.catLabel)}), e.guessCat ? (e.guessCat === e.cat ? ' — matched the guess' : ' — guessed ' + catNum(e.guessCat) + ' · ' + catName(e.guessCat)) : ''),
+    e.why ? h('div', {class:'body', text: e.why}) : '');
+  if (e.kind === 'hl') content.append(h('q', {text: e.text}), e.comment ? h('div', {class:'body', text: e.comment}) : '');
+  if (e.kind === 'note') content.append(h('div', {class:'body', text: e.text}));
+  const replies = e.replies || [];
+  const open = openThreads.has(e.id);
+  const actions = h('div', {class:'actions'},
+    h('button', {onclick: () => { open ? openThreads.delete(e.id) : openThreads.add(e.id); renderLog(); }}, replies.length ? (open ? 'Hide replies' : replies.length + (replies.length === 1 ? ' reply' : ' replies')) : 'Reply'),
+    e.kind === 'hl' ? h('button', {onclick: () => openHl(e.id)}, 'Edit') : null,
+    h('button', {onclick: () => state.book && openChapter(e.ch, 'open')}, 'Open piece'));
+  content.append(actions);
+  if (open){
+    const input = h('input', {class:'field', placeholder:'Add a thought…'});
+    const send = () => { const v = input.value.trim(); if (!v) return; const cur = Store.get(e.id); if (!cur) return; Store.put(e.id, {...cur, replies: [...(cur.replies || []), { text: v, ts: Date.now() }]}); };
+    input.addEventListener('keydown', ev => { if (ev.key === 'Enter') send(); });
+    content.append(h('div', {class:'thread'},
+      replies.map(r => h('div', {class:'reply'}, h('span', {text: ago(r.ts)}), r.text)),
+      h('div', {class:'reply-form'}, input, h('button', {class:'btn', onclick: send}, 'Post'))));
+  }
+  if (compact){
+    const label = { guess: 'Guess', reflect: 'After reading', note: 'Note' }[e.kind] || 'Entry';
+    const fa = content.querySelector('.actions'); if (fa) fa.lastElementChild?.remove();
+    return h('div', {class:'tl-item k-' + e.kind}, h('div', {class:'tl-meta'}, h('b', {text: label}), h('span', {text: when})), content);
+  }
+  return h('div', {class:'post'},
+    h('div', {class:'ph'}, h('span', {class:'avatar', text:'You'}), h('div', {class:'who'}, h('b', {text: 'You ' + what}), h('span', {text: when}))),
+    h('button', {class:'chlink', onclick: () => state.book && openChapter(e.ch, 'open'), text: title}),
+    content);
+}
+
+/* ---------- Highlights tab: story circles + reels ---------- */
+function allHighlights(){ const k = bk(); return Store.all().filter(e => e.kind === 'hl' && (!k || e.book === k)).sort((a,b) => b.ts - a.ts); }
+const seenHl = () => new Set(lsGet('cr.seenHl', []));
+function everyHighlight(){ return Store.all().filter(e => e.kind === 'hl' && e.text).sort((a,b) => b.ts - a.ts); }
+function mixQuotes(list){
+  // unseen first; within each group, interleave so neighbours come from different pieces
+  const seen = seenHl();
+  const spread = arr => { const by = new Map(); arr.forEach(x => { const k = x.book + '_' + x.ch; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    const qs = [...by.values()].sort(() => Math.random() - .5); const out = []; let more = true;
+    while (more){ more = false; for (const q of qs){ if (q.length){ out.push(q.shift()); more = true; } } } return out; };
+  return [...spread(list.filter(x => !seen.has(x.id))), ...spread(list.filter(x => seen.has(x.id)))];
+}
+const initials = n => (n || '').split(/\s+/).filter(w => /^[A-Za-zÀ-ɏ]/.test(w)).map(w => w[0].toUpperCase()).slice(0, 2).join('') || '“';
+let storyOrder = null;
+function renderStories(st){
+  const all = everyHighlight(); const seen = seenHl();
+  if (!storyOrder || storyOrder.length !== all.length || !storyOrder.every(x => all.some(y => y.id === x.id))) storyOrder = mixQuotes(all);
+  const list = storyOrder.map(x => all.find(y => y.id === x.id)).filter(Boolean).slice(0, 40);
+  st.replaceChildren();
+  st.classList.toggle('hidden', !list.length);
+  if (!list.length) return;
+  list.forEach((x, i) => {
+    const s = sourceOf(x);
+    const c = (x.ch * 7 + (x.book || '').length) ;
+    st.append(h('button', {class:'story' + (seen.has(x.id) ? ' seen' : ''), title: sourceText(x), onclick: () => openReels(list, i)},
+      h('span', {class:'ring'}, h('span', {class:'face', style:'background:' + tileColor(c) + ';color:' + tileFg(c), text: s.writer ? initials(s.writer) : '“'})),
+      h('span', {class:'cap'}, h('b', {text: s.title}), s.writer ? h('i', {text: s.writer}) : null)));
+  });
+}
+const PASTELS = ['#E8F1FF','#FFFFFF','#DCEBFF','#FFFFFF','#EEF5FF','#DDF2EF','#FFFFFF'];
+function renderHighlights(){
+  const hls = allHighlights();
+  const pieces = new Set(hls.map(x => x.ch)).size;
+  $('#hlCount').textContent = hls.length ? hls.length + (hls.length === 1 ? ' quote' : ' quotes') + ' from ' + pieces + (pieces === 1 ? ' piece' : ' pieces') : '';
+  const list = $('#hlList'); list.replaceChildren();
+  if (!hls.length){ list.append(h('div', {class:'empty', text:'No highlights yet. While reading, select a passage and tap Highlight.'})); return; }
+  hls.forEach((x, i) => list.append(h('button', {class:'quote-tile' + (i % 5 === 0 && tileFg(x.ch) === '#fff' ? ' dark' : ''), style: 'background:' + (i % 5 === 0 ? tileColor(x.ch) : PASTELS[i % PASTELS.length]) + (i % 5 === 0 ? ';color:' + tileFg(x.ch) : ''), onclick: () => openReels(hls, i)},
+    h('span', {class:'qm', text:'“'}),
+    h('blockquote', {text: x.text}),
+    x.comment ? h('div', {class:'cm', text: x.comment}) : null,
+    h('div', {class:'src'}, sourceEl(x, 'srcline'), h('span', {class:'ago', text: ago(x.ts)})))));
+}
+let reelItems = [], reelObs = null;
+function openReels(items, start){
+  reelItems = items;
+  const sc = $('#reelsScroll'); sc.replaceChildren();
+  items.forEach((x, i) => sc.append(h('section', {class:'reel', 'data-i': i},
+    h('blockquote', {text: x.text}),
+    sourceEl(x, 'reel-src'),
+    x.comment ? h('div', {class:'cm', text: x.comment}) : null,
+    h('div', {class:'when', text: fmtTime(x.ts)}),
+    h('div', {class:'reel-actions'},
+      h('div', {}, h('button', {'aria-label':'Open in the piece', onclick: () => { closeReels(); openFromHl(x); }}, '❡'), h('small', {text:'Open'})),
+      h('div', {}, h('button', {'aria-label':'Comment', onclick: () => openHl(x.id)}, '✎'), h('small', {text: x.comment ? 'Edit' : 'Comment'})),
+      h('div', {}, h('button', {'aria-label':'Copy quote', onclick: () => copyText('"' + x.text + '"\n— ' + sourceText(x), 'Quote copied')}, '⧉'), h('small', {text:'Copy'}))))));
+  $('#reels').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  $('#reelsHint').classList.toggle('hidden', items.length < 2);
+  reelObs?.disconnect();
+  reelObs = new IntersectionObserver(ents => ents.forEach(en => {
+    if (!en.isIntersecting) return;
+    const i = +en.target.dataset.i; const x = reelItems[i];
+    $('#reelPos').textContent = (i + 1) + ' of ' + reelItems.length;
+    if (i > 0) $('#reelsHint').classList.add('hidden');
+    const seen = seenHl(); seen.add(x.id); lsSet('cr.seenHl', [...seen].slice(-1000));
+  }), { root: sc, threshold: 0.6 });
+  [...sc.children].forEach(c => reelObs.observe(c));
+  requestAnimationFrame(() => sc.children[start]?.scrollIntoView({block:'start'}));
+}
+function closeReels(){ reelObs?.disconnect(); $('#reels').classList.add('hidden'); document.body.style.overflow = ''; if (state.view === 'highlights') renderHighlights(); if (state.view === 'home') renderStories($('#homeStories')); }
+$('#reelsClose').addEventListener('click', closeReels);
+document.addEventListener('keydown', e => {
+  if ($('#reels').classList.contains('hidden')) return;
+  const sc = $('#reelsScroll');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight'){ sc.scrollBy({top: sc.clientHeight, behavior:'smooth'}); e.preventDefault(); }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ sc.scrollBy({top: -sc.clientHeight, behavior:'smooth'}); e.preventDefault(); }
+  if (e.key === 'Escape') closeReels();
+});
+
+function logAsText(){
+  const lines = [state.book ? state.book.title + (state.book.author ? ' — ' + state.book.author : '') : 'Close Read log', ''];
+  let lastCh = null;
+  logEntries().sort((a,b) => (a.ch - b.ch) || (a.ts - b.ts)).forEach(e => {
+    if (e.ch !== lastCh){ lines.push('', '## ' + e.chTitle); lastCh = e.ch; }
+    if (e.kind === 'guess') lines.push('- [' + fmtTime(e.ts) + '] Guessed: ' + catName(e.cat, e.catLabel) + (e.why ? ' — ' + e.why : ''));
+    if (e.kind === 'reflect') lines.push('- [' + fmtTime(e.ts) + '] After reading: ' + catName(e.cat, e.catLabel) + (e.why ? ' — ' + e.why : ''));
+    if (e.kind === 'hl') lines.push('- Highlight: "' + e.text + '"' + (e.comment ? ' — ' + e.comment : ''));
+    if (e.kind === 'note') lines.push('- Note: ' + e.text);
+    (e.replies || []).forEach(r => lines.push('    - [' + fmtTime(r.ts) + '] ' + r.text));
+  });
+  return lines.join('\n');
+}
+async function copyText(text, okMsg){
+  try { await navigator.clipboard.writeText(text); toast(okMsg); return true; }
+  catch { return false; }
+}
+$('#copyLog').addEventListener('click', async () => {
+  const text = logAsText();
+  if (!(await copyText(text, 'Log copied'))){ const ta = $('#copyFallback'); ta.value = text; ta.classList.remove('hidden'); ta.select(); toast('Select and copy the text below'); }
+});
+
+/* ---------- Settings + backup ---------- */
+let catDraft = [];
+function renderCatEdit(){
+  const list = $('#catEditList'); list.replaceChildren();
+  catDraft.forEach((c, idx) => list.append(h('div', {class:'cat-edit'},
+    h('span', {style:'width:28px;flex:none;text-align:center;font-family:var(--serif);font-weight:600;color:var(--muted)', text: ROMAN[idx] || idx + 1}),
+    h('input', {class:'field', value: c.short, placeholder:'Short name', oninput: e => c.short = e.target.value, style:'flex:.9;min-width:0'}),
+    h('input', {class:'field', value: c.label, placeholder:'Description', oninput: e => c.label = e.target.value, style:'flex:1.3;min-width:0'}),
+    h('button', {class:'icon-btn', 'aria-label':'Remove', onclick: () => { catDraft.splice(idx, 1); renderCatEdit(); }}, '✕'))));
+}
+function renderStorageInfo(){
+  const info = Drive.info();
+  const box = $('#driveBox');
+  if (!IS_ANDROID){
+    $('#storageInfo').textContent = 'In this preview your log, notes and highlights are stored in this browser only. Saving to Google Drive works in the Android app. Export a backup to move your data.';
+    box.classList.add('hidden'); return;
+  }
+  box.classList.remove('hidden');
+  if (info?.linked){
+    $('#storageInfo').textContent = 'Saving automatically to "' + (info.name || 'your Drive file') + '" in Google Drive, plus a copy on this phone. Use the same file on another phone to pick up where you left off.';
+    $('#driveCreate').textContent = 'Create a new file'; $('#driveOpen').textContent = 'Switch file';
+    $('#driveUnlink').classList.remove('hidden');
+  } else {
+    $('#storageInfo').textContent = 'Your data is on this phone only. To save it to Google Drive, create a file in your Close Read folder (in the picker: ☰ → Drive → your folder → Save), or choose an existing Close Read file there.';
+    $('#driveCreate').textContent = 'Create file in Drive'; $('#driveOpen').textContent = 'Use existing file';
+    $('#driveUnlink').classList.add('hidden');
+  }
+}
+$('#settingsBtn').addEventListener('click', () => {
+  catDraft = cats().map(c => ({...c}));
+  renderCatEdit();
+  renderStorageInfo();
+  $('#goLibrary').classList.toggle('hidden', !state.book);
+  openSheet('sheet-settings');
+});
+$('#driveCreate').addEventListener('click', () => window.AndroidBridge.linkDrive(true));
+$('#driveOpen').addEventListener('click', () => window.AndroidBridge.linkDrive(false));
+$('#driveUnlink').addEventListener('click', () => { window.AndroidBridge.unlinkDrive(); setSync(''); renderStorageInfo(); toast('Stopped saving to Drive. The file stays in Drive.'); });
+$('#catAdd').addEventListener('click', () => { catDraft.push({ id: 'c' + Date.now().toString(36), short: '', label: '' }); renderCatEdit(); });
+$('#catSave').addEventListener('click', () => {
+  const clean = catDraft.filter(c => c.short.trim()).map(c => ({ id: c.id, short: c.short.trim(), label: c.label.trim() }));
+  if (!clean.length) return toast('Keep at least one category');
+  Store.put('settings', { kind:'settings', cats: clean });
+  closeSheets(); toast('Categories saved');
+});
+$('#goLibrary').addEventListener('click', () => { closeSheets(); show('library'); });
+$('#exportBtn').addEventListener('click', async () => {
+  const data = JSON.stringify(Store.snapshot());
+  const name = 'close-read-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  if (IS_ANDROID){ try { window.AndroidBridge.saveText(name, data); return; } catch(e){ console.warn(e); } }
+  if (!(await copyText(data, 'Backup copied — paste it into a note or file to keep it'))) toast('Couldn\'t copy the backup here');
+});
+$('#importInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const n = Store.merge(JSON.parse(await f.text()));
+    Store.saveLocal(); closeSheets(); toast('Restored ' + n + ' items');
+  } catch(err){ toast('That file isn\'t a Close Read backup.'); }
+});
+
+/* ---------- Boot ---------- */
+Store.on(() => { if (state.view === 'home') renderHome(); if (state.view === 'log') renderLog(); if (state.view === 'highlights') renderHighlights(); if (state.view === 'reader' && state.cur != null) updateGuessUI(); });
+(async function boot(){
+  show('library');
+  Drive.pull();
+  const cur = lsGet('cr.currentBook', null);
+  if (cur){ try { const rec = await BookDB.get(cur); if (rec) await loadBookRecord(rec); } catch(e){ console.warn(e); } }
+})();
+</script>
+</body>
+</html>
