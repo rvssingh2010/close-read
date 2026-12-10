@@ -21,6 +21,11 @@ import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +44,13 @@ public class MainActivity extends Activity {
     private static final int REQ_LINK = 3;
     private static final String PREF_SYNC_URI = "syncUri";
     private static final String PREF_SYNC_NAME = "syncName";
+    /**
+     * Self-update: the app downloads the newest index.html from this address.
+     * It is the same file the APK is built from, in a public GitHub repository.
+     */
+    private static final String UPDATE_URL =
+            "https://raw.githubusercontent.com/rvssingh2010/close-read/main/app/src/main/assets/www/index.html";
+    private static final String MARKER = "name=\"closeread-app\"";
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -55,7 +67,7 @@ public class MainActivity extends Activity {
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", new UpdatablePathHandler())
                 .build();
 
         WebSettings s = web.getSettings();
@@ -69,6 +81,12 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            private boolean checked = false;
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (!checked) { checked = true; checkForUpdate(false); }
             }
 
             @Override
@@ -111,8 +129,95 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Serves the downloaded index.html when there is one; everything else comes from the APK's assets. */
+    private class UpdatablePathHandler implements WebViewAssetLoader.PathHandler {
+        private final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(MainActivity.this);
+        @Override
+        public WebResourceResponse handle(String path) {
+            if ("www/index.html".equals(path)) {
+                File f = updatedFile();
+                if (f.exists() && f.length() > 0) {
+                    try {
+                        WebResourceResponse r = new WebResourceResponse("text/html", "utf-8", new FileInputStream(f));
+                        java.util.Map<String, String> h = new java.util.HashMap<>();
+                        h.put("Cache-Control", "no-store");
+                        r.setResponseHeaders(h);
+                        return r;
+                    } catch (Exception ignored) { }
+                }
+            }
+            return assets.handle(path);
+        }
+    }
+
+    private File updatedFile() { return new File(new File(getFilesDir(), "www"), "index.html"); }
+
+    private String currentHtml() {
+        try {
+            File f = updatedFile();
+            InputStream in = f.exists() ? new FileInputStream(f) : getAssets().open("www/index.html");
+            return readAll(in);
+        } catch (Exception e) { return ""; }
+    }
+
+    private static String readAll(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384]; int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        in.close();
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    /** Downloads the newest app page. Reports to the page through window.__updateResult(status). */
+    private void checkForUpdate(final boolean manual) {
+        new Thread(() -> {
+            String status;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(20000);
+                c.setRequestProperty("Cache-Control", "no-cache");
+                int code = c.getResponseCode();
+                if (code != 200) {
+                    status = code == 404 ? "unreachable" : "error";
+                } else {
+                    String html = readAll(c.getInputStream());
+                    if (html.length() < 20000 || !html.contains(MARKER) || !html.contains("</html>")) {
+                        status = "invalid";
+                    } else if (html.equals(currentHtml())) {
+                        status = "current";
+                    } else {
+                        File dir = updatedFile().getParentFile();
+                        if (!dir.exists()) dir.mkdirs();
+                        File tmp = new File(dir, "index.html.tmp");
+                        try (OutputStream o = new FileOutputStream(tmp)) { o.write(html.getBytes(StandardCharsets.UTF_8)); }
+                        if (!tmp.renameTo(updatedFile())) throw new java.io.IOException("rename failed");
+                        status = "updated";
+                    }
+                }
+            } catch (Exception e) {
+                status = "offline";
+            }
+            final String st = status;
+            runOnUiThread(() -> web.evaluateJavascript(
+                    "window.__updateResult && window.__updateResult('" + st + "'," + manual + ")", null));
+        }).start();
+    }
+
     /** Called from the page as window.AndroidBridge.saveText(name, text) to save a backup file. */
     private class Bridge {
+        @JavascriptInterface
+        public void checkUpdate() { checkForUpdate(true); }
+
+        @JavascriptInterface
+        public void resetUpdate() {
+            File f = updatedFile();
+            if (f.exists()) f.delete();
+            runOnUiThread(() -> web.reload());
+        }
+
+        @JavascriptInterface
+        public boolean hasUpdate() { return updatedFile().exists(); }
+
         @JavascriptInterface
         public void saveText(final String fileName, final String text) {
             runOnUiThread(() -> {
