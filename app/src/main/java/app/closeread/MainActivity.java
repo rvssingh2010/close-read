@@ -8,6 +8,9 @@ import android.database.Cursor;
 import android.provider.OpenableColumns;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -16,7 +19,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import org.json.JSONObject;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -53,6 +59,13 @@ public class MainActivity extends Activity {
     private static final String MARKER = "name=\"closeread-app\"";
 
     private WebView web;
+    private FrameLayout root;
+    private WebViewAssetLoader loader;
+    /** Second WebView for live articles (Substack, magazines), shown over the app. */
+    private WebView article;
+    private String articleOverlay = "";   // the overlay script, sent by the page (so it updates with index.html)
+    private String articlePayload = "{}"; // article details, highlights, reading settings
+    private String articleStartUrl = null;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSaveText;
     private SharedPreferences prefs;
@@ -63,9 +76,12 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("closeread", MODE_PRIVATE);
         web = new WebView(this);
         web.setBackgroundColor(0xFFFFFFFF);
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        CookieManager.getInstance().setAcceptCookie(true);
 
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+        loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
                 .addPathHandler("/assets/", new UpdatablePathHandler())
                 .build();
@@ -127,6 +143,107 @@ public class MainActivity extends Activity {
         } else {
             web.loadUrl(START_URL);
         }
+    }
+
+    /* ---------- Article viewer ---------- */
+
+    private void showArticle(String json) {
+        try {
+            JSONObject p = new JSONObject(json);
+            String url = p.optString("url", "");
+            if (!url.startsWith("http")) return;
+            if (p.has("overlay")) { articleOverlay = p.optString("overlay", ""); p.remove("overlay"); }
+            articlePayload = p.toString();
+            articleStartUrl = url;
+            if (article == null) createArticleView();
+            article.setVisibility(View.VISIBLE);
+            article.bringToFront();
+            article.loadUrl(url);
+        } catch (Exception e) {
+            Toast.makeText(this, "Couldn't open that article", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void createArticleView() {
+        article = new WebView(this);
+        article.setBackgroundColor(0xFFFFFFFF);
+        WebSettings s = article.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportMultipleWindows(false);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setAllowFileAccess(false);
+        s.setTextZoom(100);
+        // keeps paid-Substack and magazine sign-ins between visits
+        CookieManager.getInstance().setAcceptThirdPartyCookies(article, true);
+        article.addJavascriptInterface(new ArticleBridge(), "CloseReadWeb");
+        article.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                // lets the reader view use the app's bundled fonts (e.g. Palatino's stand-in, Pagella)
+                if (HOST.equals(request.getUrl().getHost())) {
+                    WebResourceResponse r = loader.shouldInterceptRequest(request.getUrl());
+                    if (r != null) {
+                        java.util.Map<String, String> h = new java.util.HashMap<>();
+                        h.put("Access-Control-Allow-Origin", "*");
+                        r.setResponseHeaders(h);
+                    }
+                    return r;
+                }
+                return null;
+            }
+
+            @Override
+            public void onPageCommitVisible(WebView view, String url) { inject(view, url); }
+
+            @Override
+            public void onPageFinished(WebView view, String url) { inject(view, url); }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String scheme = request.getUrl().getScheme();
+                if ("http".equals(scheme) || "https".equals(scheme)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl())); } catch (Exception ignored) { }
+                return true;
+            }
+        });
+        article.setWebChromeClient(new WebChromeClient());
+        root.addView(article, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void inject(WebView view, String url) {
+        if (url == null || !url.startsWith("http") || articleOverlay.isEmpty()) return;
+        view.evaluateJavascript(articleOverlay + "\n;window.__CR_INIT && window.__CR_INIT(" + articlePayload + ");", null);
+    }
+
+    private boolean articleOpen() { return article != null && article.getVisibility() == View.VISIBLE; }
+
+    private void hideArticle(boolean finished) {
+        if (!articleOpen()) return;
+        article.setVisibility(View.GONE);
+        article.stopLoading();
+        article.loadUrl("about:blank");
+        article.clearHistory();
+        articleStartUrl = null;
+        CookieManager.getInstance().flush();
+        web.evaluateJavascript("window.__fromArticle && window.__fromArticle(" + jsonString("{\"type\":\"" + (finished ? "finished" : "closed") + "\"}") + ")", null);
+    }
+
+    /** Messages from the overlay on the article page. Data only; nothing here acts on the phone. */
+    private class ArticleBridge {
+        @JavascriptInterface
+        public void post(final String json) {
+            if (json == null || json.length() > 20000) return;
+            runOnUiThread(() -> web.evaluateJavascript("window.__fromArticle && window.__fromArticle(" + jsonString(json) + ")", null));
+        }
+
+        @JavascriptInterface
+        public void close() { runOnUiThread(() -> hideArticle(false)); }
+
+        @JavascriptInterface
+        public void finish() { runOnUiThread(() -> hideArticle(true)); }
     }
 
     /** Serves the downloaded index.html when there is one; everything else comes from the APK's assets. */
@@ -207,6 +324,22 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void checkUpdate() { checkForUpdate(true); }
+
+        @JavascriptInterface
+        public void openArticle(final String json) { runOnUiThread(() -> showArticle(json)); }
+
+        /** Latest highlights and settings, used when the article page reloads (e.g. after signing in). */
+        @JavascriptInterface
+        public void updateArticle(final String json) {
+            runOnUiThread(() -> {
+                try { JSONObject p = new JSONObject(json); p.remove("overlay"); articlePayload = p.toString(); } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void openExternal(final String url) {
+            runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { } });
+        }
 
         @JavascriptInterface
         public void resetUpdate() {
@@ -357,10 +490,27 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (articleOpen()) {
+            // close the note panel first, then step back through links, then return to the app
+            article.evaluateJavascript("window.__CR_BACK ? window.__CR_BACK() : 'no'", value -> {
+                if (value != null && value.contains("yes")) return;
+                String cur = article.getUrl();
+                if (article.canGoBack() && cur != null && articleStartUrl != null && !cur.equals(articleStartUrl)) article.goBack();
+                else hideArticle(false);
+            });
+            return;
+        }
         // Let the page close sheets / go back to home first.
         web.evaluateJavascript("(window.__back && window.__back()) ? 'yes' : 'no'", value -> {
             if (value == null || !value.contains("yes")) finish();
         });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
+        if (articleOpen()) article.evaluateJavascript("window.__CR_SAVE && window.__CR_SAVE()", null);
     }
 
     @Override
