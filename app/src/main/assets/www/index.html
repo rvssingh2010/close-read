@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Close Read</title>
-<meta name="closeread-app" content="2026.12.10-1">
+<meta name="closeread-app" content="2026.12.11-1">
 <meta name="claude:search" content="A playful but literate EPUB reader for reading single chapters or essays from a book or anthology. Before each piece you record what you think the narrative is interested in, then read, highlight, comment and take notes, with a choice of fonts (including Palatino), justified or left-aligned text, size and spacing. The library shows story circles of your highlights, a now-reading card, a shelf of book tiles and the pieces as cover-style tiles; highlights open as a full-screen, swipe-up feed of quotes like reels and are listed as quote tiles in their own tab; the log is a private feed of guesses, reflections and notes. White-page design in the spirit of a magazine cartoon: bright blue and white tiles with a few soft secondary colours, ink outlines, hard shadows and small hand-drawn doodles, balanced with serious Caslon headings, with a bright blue accent. The reader has a white page by default and an optional warm grey page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -312,6 +312,8 @@ details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font
     <div class="seg stepper"><button id="sizeDown" aria-label="Smaller">A−</button><span id="sizeVal"></span><button id="sizeUp" aria-label="Larger">A+</button></div>
     <div class="set-label">Page</div>
     <div class="seg" id="pageSeg" style="margin-bottom:0"><button data-v="white">White page</button><button data-v="grey">Grey page</button></div>
+    <div class="set-label">Margins</div>
+    <div class="seg" id="marginSeg"><button data-v="narrow">Narrow</button><button data-v="normal">Normal</button><button data-v="wide">Wide</button><button data-v="xwide">Extra wide</button></div>
     <div class="set-label">Line spacing</div>
     <div class="seg" id="lhSeg"><button data-v="1.5">Compact</button><button data-v="1.7">Normal</button><button data-v="1.9">Relaxed</button></div>
     <p class="preview" id="readPreview">It was the best of times, it was the worst of times; it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.</p>
@@ -583,6 +585,22 @@ mark.flash{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px;
 .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:12px;padding:10px 12px;font-size:14px}
 .upd-bar span{flex:1}
 .upd-bar .btn{background:#fff;color:var(--ink);padding:6px 14px}
+#view-reader{padding-left:var(--rpad,18px);padding-right:var(--rpad,18px)}
+.preview{padding-left:calc(var(--rpad,18px) * .6);padding-right:calc(var(--rpad,18px) * .6);transition:padding .2s}
+#marginSeg button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.now-actions{display:flex;align-items:center;gap:10px}
+.now-x{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;background:transparent;color:#fff;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:.85}
+.now-x.sm{width:28px;height:28px;font-size:16px;border-color:rgba(255,255,255,.6)}
+.now-list{margin-top:18px;border-top:1.5px solid rgba(255,255,255,.35);padding-top:4px}
+.now-row{display:flex;align-items:center;gap:10px;border-bottom:1px dashed rgba(255,255,255,.3)}
+.now-row:last-of-type{border-bottom:0}
+.now-open{flex:1;min-width:0;text-align:left;background:none;border:0;color:#fff;padding:11px 0;cursor:pointer;display:block}
+.nr-t{display:block;font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-m{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.nr-bar{display:block;height:3px;background:rgba(255,255,255,.28);border-radius:2px;margin-top:7px;max-width:70%}
+.nr-bar i{display:block;height:100%;background:#fff;border-radius:2px}
+.now.has-list .doodle.big{top:14px;right:14px;bottom:auto;width:64px;height:64px;opacity:.75}
+.now-more{background:none;border:0;color:#fff;text-decoration:underline;font-size:13px;padding:10px 0 0;cursor:pointer}
 </style>
 <script src="jszip.min.js"></script>
 <script>
@@ -921,23 +939,45 @@ function renderHome(){
   const chs = state.book.chapters;
   const last = lsGet('cr.last.' + bk(), null);
   renderStories($('#homeStories'));
+  seedProgress();
   const now = $('#nowCard'); now.replaceChildren(doodle(0, 'big'));
-  const hasNow = last != null && chs[last];
-  if (hasNow){
-    const pos = Math.min(1, Math.max(0, lsGet('cr.pos.' + bk() + '_' + last, 0)));
-    const g = latestGuess(last); const done = chapterStats(last).reflects.length;
+  const prog = inProgress();
+  const guessFor = (book, ch) => Store.all().filter(e => e.kind === 'guess' && e.book === book && e.ch === ch).sort((a, b) => b.ts - a.ts)[0];
+  const pct = e => Math.round(Math.min(1, e.pos || 0) * 100);
+  if (prog.length){
+    const [top, ...rest] = prog;
+    const g = guessFor(top.book, top.ch);
     now.append(
-      h('div', {class:'eyebrow', text:'Now reading'}),
-      h('h2', {text: chs[last].title}),
-      h('div', {class:'meta', text: state.book.title + ' · section ' + (last + 1) + ' · ' + (done ? 'finished' : Math.round(pos * 100) + '% read')}),
-      h('div', {class:'bar'}, h('i', {style:'width:' + (done ? 100 : Math.round(pos * 100)) + '%'})),
+      h('div', {class:'eyebrow', text:'Now reading' + (prog.length > 1 ? ' · ' + prog.length + ' in progress' : '')}),
+      h('h2', {text: top.title}),
+      h('div', {class:'meta', text: (top.bookTitle || '') + ' · ' + pct(top) + '% read · ' + ago(top.ts)}),
+      h('div', {class:'bar'}, h('i', {style:'width:' + pct(top) + '%'})),
       h('div', {class:'guess'}, g ? ['Your guess: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})] : 'No guess recorded yet.'),
-      h('button', {class:'btn primary', onclick: () => openChapter(last, 'open')}, done ? 'Open again' : 'Continue reading'));
+      h('div', {class:'now-actions'},
+        h('button', {class:'btn primary', onclick: () => openPiece(top.book, top.ch)}, 'Continue reading'),
+        h('button', {class:'now-x', title:'Remove from Now reading', 'aria-label':'Remove from Now reading', onclick: () => dropProgress(top)}, '×')));
+    now.classList.toggle('has-list', rest.length > 0);
+    if (rest.length){
+      const LIMIT = 4; const showAll = state.nowAll;
+      const list = h('div', {class:'now-list'});
+      (showAll ? rest : rest.slice(0, LIMIT)).forEach(e => {
+        const gg = guessFor(e.book, e.ch);
+        list.append(h('div', {class:'now-row'},
+          h('button', {class:'now-open', onclick: () => openPiece(e.book, e.ch)},
+            h('span', {class:'nr-t', text: e.title}),
+            h('span', {class:'nr-m', text: [e.bookTitle, pct(e) + '%', gg ? catNum(gg.cat) : null].filter(Boolean).join(' · ')}),
+            h('span', {class:'nr-bar'}, h('i', {style:'width:' + pct(e) + '%'}))),
+          h('button', {class:'now-x sm', title:'Remove', 'aria-label':'Remove from Now reading', onclick: () => dropProgress(e)}, '×')));
+      });
+      if (rest.length > LIMIT) list.append(h('button', {class:'now-more', onclick: () => { state.nowAll = !showAll; renderHome(); }}, showAll ? 'Show fewer' : 'Show all ' + prog.length));
+      now.append(list);
+    }
   } else {
+    now.classList.remove('has-list');
     now.append(
       h('div', {class:'eyebrow', text:'Now reading'}),
-      h('h2', {text: 'Nothing yet'}),
-      h('div', {class:'meta', text: 'Pick a piece below, or let chance decide.'}));
+      h('h2', {text: 'Nothing in progress'}),
+      h('div', {class:'meta', text: 'Pieces you start and leave unfinished will gather here. Pick one below, or let chance decide.'}));
   }
   renderShelf();
   $('#bookTitle').textContent = 'Pieces in ' + state.book.title;
@@ -1117,6 +1157,7 @@ async function openChapter(i, trigger, focusHl){
   saveScroll();
   state.cur = i;
   lsSet('cr.last.' + bk(), i);
+  noteProgress(i, lsGet('cr.pos.' + bk() + '_' + i, 0), true);
   $('[data-tab=reader]').disabled = false;
   $('#content').classList.add('veiled');
   try { await renderChapter(i); } catch(e){ console.error(e); $('#content').replaceChildren(h('p', {class:'muted', text:'This section could not be displayed.'})); }
@@ -1173,14 +1214,17 @@ const FONTS = [
   {id:'inter', name:'Inter (sans)', stack:'Inter,-apple-system,system-ui,sans-serif'},
 ];
 const SIZES = [15, 16, 17, 18, 19, 20, 21, 23, 25, 28];
-const rs = Object.assign({ font: 'literata', align: 'left', size: 4, lh: '1.7', page: 'white' }, lsGet('cr.reading', {}));
+const rs = Object.assign({ font: 'literata', align: 'left', size: 4, lh: '1.7', page: 'white', margin: 'normal' }, lsGet('cr.reading', {}));
 if (typeof lsGet('cr.size', null) === 'number' && !lsGet('cr.reading', null)) rs.size = [1,3,4,6,7][lsGet('cr.size', 2)] ?? 4;
+const MARGINS = { narrow: '8px', normal: '18px', wide: '34px', xwide: '54px' };
 function applyReading(){
   const root = document.documentElement.style;
   root.setProperty('--rfont', (FONTS.find(f => f.id === rs.font) || FONTS[0]).stack);
   root.setProperty('--align', rs.align);
   root.setProperty('--fs', SIZES[rs.size] + 'px');
   root.setProperty('--lh', rs.lh);
+  document.documentElement.style.setProperty('--rpad', MARGINS[rs.margin] || MARGINS.normal);
+  $$('#marginSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === rs.margin));
   applyPage();
   $$('#pageSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === rs.page));
   lsSet('cr.reading', rs);
@@ -1194,13 +1238,52 @@ function applyReading(){
 $$('#alignSeg button').forEach(b => b.addEventListener('click', () => { rs.align = b.dataset.v; applyReading(); }));
 $$('#lhSeg button').forEach(b => b.addEventListener('click', () => { rs.lh = b.dataset.v; applyReading(); }));
 $$('#pageSeg button').forEach(b => b.addEventListener('click', () => { rs.page = b.dataset.v; applyReading(); }));
+$$('#marginSeg button').forEach(b => b.addEventListener('click', () => { rs.margin = b.dataset.v; applyReading(); }));
 function applyPage(){ document.documentElement.style.setProperty('--pagebg', rs.page === 'grey' ? '#f3f2ee' : '#fff'); document.body.classList.toggle('page-grey', rs.page === 'grey' && state.view === 'reader'); }
 $('#sizeDown').addEventListener('click', () => { rs.size = Math.max(0, rs.size - 1); applyReading(); });
 $('#sizeUp').addEventListener('click', () => { rs.size = Math.min(SIZES.length - 1, rs.size + 1); applyReading(); });
 $('#fontBtn').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
 $('#openReadingSettings').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
 applyReading();
-function saveScroll(){ if (state.view === 'reader' && state.cur != null) lsSet('cr.pos.' + chKey(state.cur), window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)); }
+function saveScroll(){
+  if (state.view !== 'reader' || state.cur == null) return;
+  const pos = Math.min(1, Math.max(0, window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)));
+  lsSet('cr.pos.' + chKey(state.cur), pos);
+  noteProgress(state.cur, pos);
+}
+/* Pieces in progress, across all books. Kept as 'progress' items so they sync to Drive with everything else. */
+const progId = (book, ch) => 'p_' + book + '_' + ch;
+function noteProgress(ch, pos, opened){
+  if (!state.book) return;
+  const c = state.book.chapters[ch]; if (!c) return;
+  const id = progId(bk(), ch); const old = Store.get(id);
+  // write only on real change, so scrolling does not flood Drive with saves
+  if (old && !opened && Math.abs((old.pos || 0) - pos) < 0.04 && !(pos >= 0.97 && (old.pos || 0) < 0.97)) return;
+  Store.put(id, { kind:'progress', book: bk(), bookTitle: state.book.title, ch, title: c.title, len: c.len, pos: pos ?? old?.pos ?? 0, dismissed: false, ts: Date.now() });
+}
+function inProgress(){
+  const all = Store.all();
+  const reflected = new Set(all.filter(e => e.kind === 'reflect').map(e => e.book + '_' + e.ch));
+  const guessed = new Set(all.filter(e => e.kind === 'guess').map(e => e.book + '_' + e.ch));
+  return all.filter(e => e.kind === 'progress' && !e.dismissed && (e.len ?? SHORT) >= SHORT && (e.pos || 0) < 0.97
+      && !reflected.has(e.book + '_' + e.ch) && ((e.pos || 0) >= 0.02 || guessed.has(e.book + '_' + e.ch)))
+    .sort((a, b) => b.ts - a.ts);
+}
+function seedProgress(){
+  // one-time: bring in pieces read before the list existed
+  if (!state.book || lsGet('cr.progSeeded.' + bk(), false)) return;
+  state.book.chapters.forEach((c, i) => {
+    const pos = lsGet('cr.pos.' + bk() + '_' + i, null);
+    if (pos != null && pos >= 0.02 && pos < 0.97 && !Store.get(progId(bk(), i)))
+      Store.put(progId(bk(), i), { kind:'progress', book: bk(), bookTitle: state.book.title, ch: i, title: c.title, len: c.len, pos, dismissed: false, ts: Date.now() - 1000 * (lsGet('cr.last.' + bk(), -1) === i ? 0 : i + 1) });
+  });
+  lsSet('cr.progSeeded.' + bk(), true);
+}
+async function openPiece(book, ch){
+  if (book !== bk()){ try { const rec = await BookDB.get(book); if (!rec){ toast('That book is not on this device.'); return; } await loadBookRecord(rec); } catch(e){ toast('Could not open that book.'); return; } }
+  openChapter(ch, 'open');
+}
+function dropProgress(e){ Store.put(e.id || progId(e.book, e.ch), {...e, dismissed: true, ts: Date.now()}); renderHome(); toast('Removed from Now reading'); }
 function restoreScroll(){ const r = lsGet('cr.pos.' + chKey(state.cur), 0); requestAnimationFrame(() => window.scrollTo(0, r * (document.body.scrollHeight - window.innerHeight))); }
 let scrollT; window.addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(saveScroll, 300); }, {passive:true});
 
@@ -1297,7 +1380,7 @@ const openThreads = new Set();
 const openPieces = new Set();
 function logEntries(){
   const k = bk();
-  return Store.all().filter(e => e.kind && e.kind !== 'settings' && e.kind !== 'writer' && (!k || e.book === k) && !(e.kind === 'note' && !e.text?.trim()));
+  return Store.all().filter(e => e.kind && e.kind !== 'settings' && e.kind !== 'writer' && e.kind !== 'progress' && (!k || e.book === k) && !(e.kind === 'note' && !e.text?.trim()));
 }
 const entryTime = e => Math.max(e.ts || 0, e.updated || 0, ...(e.replies || []).map(r => r.ts));
 function pieceGroups(){
