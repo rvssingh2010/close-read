@@ -43,13 +43,32 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def get(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = r.read(4_000_000)
-        final = r.geturl()
-        ctype = r.headers.get("Content-Type", "")
-    return data, final, ctype
+def get(url, timeout=25, tries=3):
+    """Fetches a page. If the site says 'too many requests', waits as long as it asks and tries again."""
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read(4_000_000)
+                final = r.geturl()
+                ctype = r.headers.get("Content-Type", "")
+            return data, final, ctype
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and n < tries - 1:
+                wait = e.headers.get("Retry-After", "")
+                wait = int(wait) if wait.isdigit() else 15 * (n + 1)
+                log(f"    {url}: HTTP {e.code}, waiting {min(wait, 60)}s")
+                time.sleep(min(wait, 60))
+                continue
+            raise
+
+
+def is_substack(url):
+    return urllib.parse.urlparse(url).netloc.lower().endswith(".substack.com")
+
+
+def http_code(e):
+    return f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
 
 
 def read_sources():
@@ -199,6 +218,13 @@ def find_feed(src, known_feed=None):
     candidates = []
     if known_feed:
         candidates.append(known_feed)
+    if is_substack(url):
+        # every Substack's feed is at /feed: ask for that one address only, so Substack gets one request per writer
+        data, final, ctype = get(root + "/feed")
+        parsed = parse_feed(data, final)
+        if parsed and parsed["posts"]:
+            return root + "/feed", parsed
+        raise ValueError("Substack feed is empty")
     candidates += [root + "/feed", root + "/rss", root + "/feed.xml", root + "/rss.xml", root + "/atom.xml", root + "/index.xml", root + "/feed/"]
     tried = set()
     for c in candidates:
@@ -308,7 +334,7 @@ def main():
                     rec["feed"], rec["mode"] = feed, "feed"
                     posts, pub_title = parsed["posts"], parsed["title"]
         except Exception as e:
-            rec["status"] = f"error: {type(e).__name__}"
+            rec["status"] = f"error: {http_code(e)}"
             log(f"  ! {src['name']}: {e}")
 
         # a post URL given as the source (e.g. .../p/introducing-the-cordon) means "this site"
@@ -354,7 +380,7 @@ def main():
         added += n_new
         log(f"  {src['name']}: {rec['status']}, {len(posts)} in feed, {n_new} new")
         out_sources.append(rec)
-        time.sleep(0.5)
+        time.sleep(5 if is_substack(src["url"]) else 0.5)
 
     keep_after = NOW - timedelta(days=KEEP_DAYS)
     kept = [a for a in articles.values() if (parse_date(a.get("date") or a["found"]) or NOW) >= keep_after]
