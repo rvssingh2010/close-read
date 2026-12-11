@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Close Read</title>
-<meta name="closeread-app" content="2026.12.11-4">
+<meta name="closeread-app" content="2026.12.11-6">
 <meta name="claude:search" content="A playful but literate EPUB reader for reading single chapters or essays from a book or anthology. Before each piece you record what you think the narrative is interested in, then read, highlight, comment and take notes, with a choice of fonts (including Palatino), justified or left-aligned text, size and spacing. The library shows story circles of your highlights, a now-reading card, a shelf of book tiles and the pieces as cover-style tiles; highlights open as a full-screen, swipe-up feed of quotes like reels and are listed as quote tiles in their own tab; the log is a private feed of contexts, reflections and notes. White-page design in the spirit of a magazine cartoon: bright blue and white tiles with a few soft secondary colours, ink outlines, hard shadows and small hand-drawn doodles, balanced with serious Caslon headings, with a bright blue accent. The reader has a white page by default and an optional warm grey page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -376,6 +376,12 @@ details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font
     </div>
   </div>
 
+  <div class="sheet hidden" id="sheet-piecelog" role="dialog" aria-modal="true">
+    <div class="eyebrow blue">Log for this piece</div>
+    <div id="plCard" class="pl-card"></div>
+    <div class="sheet-actions"><button class="btn" data-close>Close</button></div>
+  </div>
+
   <div class="sheet hidden" id="sheet-hl" role="dialog" aria-modal="true">
     <div class="eyebrow">Highlight</div>
     <blockquote id="hlQuote" style="font-family:var(--serif);margin:12px 0;padding:2px 0 2px 12px;border-left:2px solid var(--accent)"></blockquote>
@@ -623,6 +629,10 @@ body.page-grey{--bg:#f3f2ee;background:#f3f2ee}
 .srcline .bk{font-size:11px;opacity:.7}
 .quote-tile .src{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .quote-tile .src .ago{flex:none;font-size:11px;opacity:.7}
+.reel-actions .reel-ctx{font-family:var(--serif);font-weight:700;color:var(--accent);font-size:16px}
+.pl-card{margin:10px 0 4px}
+.pl-card .piece-card{margin:0}
+.pl-card .pc-head{cursor:default}
 .reel-src{margin-top:22px;font-size:15px;line-height:1.4}
 .reel-src::before{content:"— ";color:var(--accent);font-weight:700}
 .reel-src b{font-family:var(--serif);font-weight:700}
@@ -1787,7 +1797,8 @@ $('#sheetBackdrop').addEventListener('click', e => {
 });
 // Android back button: returns true when handled
 window.__back = function(){
-  if (!$('#reels').classList.contains('hidden')){ closeReels(); return true; }
+  // a pop-up over the stories closes first, leaving the stories open
+  if (!$('#reels').classList.contains('hidden')){ if (openSheetId()) closeSheets(); else closeReels(); return true; }
   const id = openSheetId();
   if (id === 'sheet-guess'){ const web = guessFor?.web, manual = guessFor?.trigger === 'manual'; closeSheets(); if (!web && !manual) show('home'); return true; }
   if (id){ closeSheets(); return true; }
@@ -2219,9 +2230,10 @@ function renderLog(){
   const list = $('#logList'); list.replaceChildren();
   if (!shown.length){ list.append(h('div', {class:'empty', text: state.logFilter === 'open' && groups.length ? 'Every piece you have set a context for has a reflection.' : 'Nothing here yet. Open a piece and record your context; it will appear here.'})); return; }
   shown.forEach(g => list.append(renderPiece(g)));
+  if (openSheetId() === 'sheet-piecelog') renderPieceLogSheet();
 }
-function renderPiece(g){
-  const open = openPieces.has(g.key);
+function renderPiece(g, inPopup){
+  const open = inPopup || openPieces.has(g.key);
   const status = h('div', {class:'pc-status'});
   if (g.lastGuess) status.append(h('span', {class:'pc-tag'}, 'Context ', h('b', {text: catNum(g.lastGuess.cat) + ' · ' + catName(g.lastGuess.cat, g.lastGuess.catLabel)})));
   if (g.lastReflect){
@@ -2229,18 +2241,18 @@ function renderPiece(g){
     status.append(h('span', {class:'pc-tag' + (r.guessCat ? (ok ? ' ok' : ' miss') : '')}, 'Found ', h('b', {text: catNum(r.cat) + ' · ' + catName(r.cat, r.catLabel)}), r.guessCat ? (ok ? ' ✓' : ' ✗') : ''));
   } else if (g.lastGuess) status.append(h('span', {class:'pc-tag pending', text:'Not reflected yet'}));
   const counts = [g.guesses.length && (g.guesses.length + (g.guesses.length === 1 ? ' context' : ' contexts')), g.reflects.length && (g.reflects.length + (g.reflects.length === 1 ? ' reflection' : ' reflections')), g.note && 'note', g.hls && (g.hls + (g.hls === 1 ? ' highlight' : ' highlights'))].filter(Boolean).join(' · ');
-  const card = h('div', {class:'piece-card'},
-    h('div', {class:'pc-head', onclick: () => { open ? openPieces.delete(g.key) : openPieces.add(g.key); renderLog(); }},
+  const card = h('div', {class:'piece-card', 'data-key': g.key},
+    h('div', {class:'pc-head', onclick: () => { if (inPopup) return; open ? openPieces.delete(g.key) : openPieces.add(g.key); renderLog(); }},
       h('span', {class:'pc-badge', style:'background:' + tileColor(g.book === WEB ? g.ch : g.ch) + ';color:' + tileFg(g.ch), text: g.book === WEB ? initials(g.bookTitle || 'W') : g.ch + 1}),
       h('div', {class:'pc-title'}, h('b', {text: g.title}), h('span', {text: (g.bookTitle && g.book !== bk() ? g.bookTitle + ' · ' : '') + counts + ' · ' + ago(g.last)})),
-      h('span', {class:'pc-chev', text: open ? '−' : '+'})),
+      inPopup ? null : h('span', {class:'pc-chev', text: open ? '−' : '+'})),
     status);
   if (open){
     const tl = h('div', {class:'pc-timeline'});
     g.items.forEach(e => tl.append(renderPost(e, true)));
     card.append(tl, h('div', {class:'pc-foot'},
-      h('button', {class:'btn', onclick: () => openPiece(g.book, g.ch)}, 'Open piece'),
-      g.hls ? h('button', {class:'btn ghost', onclick: () => { const list = everyHighlight().filter(x => x.book === g.book && x.ch === g.ch); if (list.length) openReels(list, 0); }}, 'See highlights') : null));
+      h('button', {class:'btn', onclick: () => { if (inPopup){ closeSheets(); closeReels(); } openPiece(g.book, g.ch); }}, 'Open piece'),
+      g.hls ? h('button', {class:'btn ghost', onclick: () => { if (inPopup) closeSheets(); const list = everyHighlight().filter(x => x.book === g.book && x.ch === g.ch); if (list.length) openReels(list, 0); }}, 'See highlights') : null));
   }
   return card;
 }
@@ -2264,7 +2276,7 @@ function renderPost(e, compact){
   content.append(actions);
   if (open){
     const input = h('input', {class:'field', placeholder:'Add a thought…'});
-    const send = () => { const v = input.value.trim(); if (!v) return; const cur = Store.get(e.id); if (!cur) return; Store.put(e.id, {...cur, replies: [...(cur.replies || []), { text: v, ts: Date.now() }]}); };
+    const send = () => { const v = input.value.trim(); if (!v) return; const cur = Store.get(e.id); if (!cur) return; Store.put(e.id, {...cur, replies: [...(cur.replies || []), { text: v, ts: Date.now() }]}); if (openSheetId() === 'sheet-piecelog') renderPieceLogSheet(); };
     input.addEventListener('keydown', ev => { if (ev.key === 'Enter') send(); });
     content.append(h('div', {class:'thread'},
       replies.map(r => h('div', {class:'reply'}, h('span', {text: ago(r.ts)}), r.text)),
@@ -2335,6 +2347,7 @@ function openReels(items, start){
     h('div', {class:'when', text: fmtTime(x.ts)}),
     h('div', {class:'reel-actions'},
       h('div', {}, h('button', {'aria-label':'Open in the piece', onclick: () => { closeReels(); openFromHl(x); }}, '❡'), h('small', {text:'Open'})),
+      h('div', {}, h('button', {class:'reel-ctx', 'aria-label':'Context: this piece in the log', onclick: () => openPieceLog(x.book, x.ch)}, reelCtxMark(x)), h('small', {text:'Context'})),
       h('div', {}, h('button', {'aria-label':'Comment', onclick: () => openHl(x.id)}, '✎'), h('small', {text: x.comment ? 'Edit' : 'Comment'})),
       h('div', {}, h('button', {'aria-label':'Copy quote', onclick: () => copyText('"' + x.text + '"\n— ' + sourceText(x), 'Quote copied')}, '⧉'), h('small', {text:'Copy'}))))));
   $('#reels').classList.remove('hidden');
@@ -2350,6 +2363,27 @@ function openReels(items, start){
   }), { root: sc, threshold: 0.6 });
   [...sc.children].forEach(c => reelObs.observe(c));
   requestAnimationFrame(() => sc.children[start]?.scrollIntoView({block:'start'}));
+}
+/* the latest context numeral for a highlight's piece, or "?" if none yet */
+function reelCtxMark(x){
+  const g = Store.all().filter(e => e.kind === 'guess' && e.book === x.book && String(e.ch) === String(x.ch)).sort((a, b) => b.ts - a.ts)[0];
+  return g ? catNum(g.cat) : '?';
+}
+/* a piece's log card, shown as a pop-up over whatever is open (the stories stay underneath) */
+let pieceLogKey = null;
+function renderPieceLogSheet(){
+  const g = pieceGroups().find(x => x.key === pieceLogKey);
+  if (!g){ closeSheets(); return; }
+  $('#plCard').replaceChildren(renderPiece(g, true));
+}
+function openPieceLog(book, ch){
+  const key = book + '_' + ch;
+  // pieces with only highlights have no log card yet
+  if (!pieceGroups().some(g => g.key === key)){ toast('No context recorded for this piece yet.'); return; }
+  pieceLogKey = key;
+  renderPieceLogSheet();
+  openSheet('sheet-piecelog');
+  $('#sheet-piecelog').scrollTop = 0;
 }
 function closeReels(){ reelObs?.disconnect(); $('#reels').classList.add('hidden'); document.body.style.overflow = ''; if (state.view === 'highlights') renderHighlights(); if (state.view === 'home') renderStories($('#homeStories')); }
 $('#reelsClose').addEventListener('click', closeReels);
