@@ -328,6 +328,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openArticle(final String json) { runOnUiThread(() -> showArticle(json)); }
 
+        /** Reads a Substack feed from the phone (Substack refuses GitHub's servers). Only https://<name>.substack.com/feed is allowed. */
+        @JavascriptInterface
+        public void fetchFeed(final String url, final String id) {
+            new Thread(() -> {
+                boolean ok = false;
+                String text;
+                try {
+                    Uri u = Uri.parse(url);
+                    String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
+                    if (!"https".equals(u.getScheme()) || !host.endsWith(".substack.com") || !"/feed".equals(u.getPath()))
+                        throw new IllegalArgumentException("not a Substack feed");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setRequestProperty("User-Agent", "CloseRead/1.0 (Android; personal feed reader)");
+                    c.setRequestProperty("Accept", "application/rss+xml, application/xml;q=0.9, */*;q=0.5");
+                    int code = c.getResponseCode();
+                    if (code != 200) throw new Exception("HTTP " + code);
+                    InputStream in = c.getInputStream();
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n, total = 0;
+                    while ((n = in.read(buf)) > 0 && total < 6_000_000) { out.write(buf, 0, n); total += n; }
+                    in.close();
+                    c.disconnect();
+                    // full post bodies aren't needed (the article opens on the site), so drop them before handing the feed to the page
+                    text = out.toString("UTF-8").replaceAll("(?s)<content:encoded>.*?</content:encoded>", "");
+                    ok = true;
+                } catch (Exception e) {
+                    text = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                }
+                final String js = "window.__feedResult && window.__feedResult(" + jsonString(id) + "," + ok + "," + jsonString(text) + ")";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
+            }).start();
+        }
+
         /** Latest highlights and settings, used when the article page reloads (e.g. after signing in). */
         @JavascriptInterface
         public void updateArticle(final String json) {
