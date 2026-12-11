@@ -258,7 +258,7 @@ def find_feed(src, known_feed=None):
     return None, None
 
 
-NAV_WORDS = re.compile(r"/(about|contact|tags?|category|categories|authors?|login|signin|sign-in|subscribe|account|privacy|terms|search|archive|feed|rss|shop|donate|newsletter|podcasts?|events?|jobs|careers|faq|help)(/|$)", re.I)
+NAV_WORDS = re.compile(r"/(about|contact|tags?|category|categories|authors?|login|signin|sign-in|subscribe|account|privacy|terms|search|archive|feed|rss|shop|donate|newsletter|podcasts?|events?|jobs|careers|faq|help)([/-]|$)", re.I)
 
 
 def scan_link_page(src):
@@ -272,7 +272,30 @@ def scan_link_page(src):
     posts, seen = [], set()
     for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>(.*?)</a>""", page, re.I | re.S):
         href = urllib.parse.urljoin(final, html.unescape(m.group(1)))
-        title = strip_tags(m.group(2))
+        inner = m.group(2)
+        card = strip_tags(inner)
+        # a link that wraps a whole card (kicker, headline, standfirst, byline): the headline is the title
+        hm = re.search(r"<h[1-4]\b[^>]*>(.*?)</h[1-4]>", inner, re.I | re.S)
+        title = strip_tags(hm.group(1)) if hm else card
+        summary, date = "", None
+        if hm and len(card) > len(title):
+            summary = card.replace(title, " ", 1).strip(" ·|-")
+        if len(title) > 140:
+            # no headline tag: keep the first sentence or so
+            cut = re.split(r"(?<=[.!?])\s", title, maxsplit=1)[0]
+            summary, title = title, (cut if 12 <= len(cut) <= 140 else title[:120].rsplit(" ", 1)[0] + "…")
+        dm = re.search(r"\b(\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})\b", card)
+        if dm:
+            try:
+                date = datetime.strptime(dm.group(1), "%d %B %Y").replace(tzinfo=timezone.utc)
+            except ValueError:
+                date = None
+        summary = re.sub(r"\s+", " ", summary)[:220]
+        if not hm and dm:
+            # "Headline Author Name · 26 November 2026 · 8 min read": keep the headline, drop the byline
+            bm = re.match(r"(.+)\s+([A-Z][\w.'’-]+(?: [A-Z][\w.'’-]+){1,2})\s*·\s*" + re.escape(dm.group(1)), title)
+            if bm and len(bm.group(1)) >= 12:
+                title = bm.group(1).strip()
         p = urllib.parse.urlparse(href)
         if p.netloc != host or not title or len(title) < 3 or href in seen:
             continue
@@ -285,7 +308,7 @@ def scan_link_page(src):
             if path in ("", "/") or NAV_WORDS.search(path) or len(title) < 12 or slug.count("-") < 2:
                 continue
         seen.add(href)
-        posts.append({"title": title, "link": href, "date": None, "author": "", "summary": "", "image": ""})
+        posts.append({"title": title, "link": href, "date": date, "author": "", "summary": summary, "image": ""})
     return posts[:60]
 
 
@@ -315,6 +338,11 @@ def main():
         rec = {**src, "feed": ps.get("feed"), "mode": ps.get("mode"), "firstScan": ps.get("firstScan") or NOW.isoformat(timespec="seconds"),
                "status": "ok", "checked": NOW.isoformat(timespec="seconds"), "known": ps.get("known", [])}
         posts, pub_title = [], ""
+        if is_substack(src["url"]):
+            # Substack refuses GitHub's servers (HTTP 403), so the Close Read app checks these feeds from the phone
+            rec.update(mode="phone", status="ok (checked by the phone app)", new=0, known=[])
+            out_sources.append(rec)
+            continue
         try:
             if rec.get("mode") == "page" or src["url"].rstrip("/").endswith("articles.html"):
                 rec["mode"] = "page"
@@ -344,6 +372,14 @@ def main():
             if not p.get("link") or not p.get("title"):
                 continue
             a_id = aid(p["link"])
+            old = articles.get(a_id)
+            if old and rec.get("mode") == "page" and old.get("source") == src["url"]:
+                # tidy titles found by earlier page scans
+                old["title"] = p["title"][:300]
+                if p.get("summary"):
+                    old["summary"] = p["summary"]
+                if p.get("date") and not old.get("date"):
+                    old["date"] = p["date"].astimezone(timezone.utc).isoformat(timespec="seconds")
             d = p.get("date")
             if d is None:
                 # undated list pages: on the first scan take only the newest 3; afterwards, anything not seen before
