@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Close Read</title>
-<meta name="closeread-app" content="2026.12.11-2">
-<meta name="claude:search" content="A playful but literate EPUB reader for reading single chapters or essays from a book or anthology. Before each piece you record what you think the narrative is interested in, then read, highlight, comment and take notes, with a choice of fonts (including Palatino), justified or left-aligned text, size and spacing. The library shows story circles of your highlights, a now-reading card, a shelf of book tiles and the pieces as cover-style tiles; highlights open as a full-screen, swipe-up feed of quotes like reels and are listed as quote tiles in their own tab; the log is a private feed of guesses, reflections and notes. White-page design in the spirit of a magazine cartoon: bright blue and white tiles with a few soft secondary colours, ink outlines, hard shadows and small hand-drawn doodles, balanced with serious Caslon headings, with a bright blue accent. The reader has a white page by default and an optional warm grey page.">
+<meta name="closeread-app" content="2026.12.11-4">
+<meta name="claude:search" content="A playful but literate EPUB reader for reading single chapters or essays from a book or anthology. Before each piece you record what you think the narrative is interested in, then read, highlight, comment and take notes, with a choice of fonts (including Palatino), justified or left-aligned text, size and spacing. The library shows story circles of your highlights, a now-reading card, a shelf of book tiles and the pieces as cover-style tiles; highlights open as a full-screen, swipe-up feed of quotes like reels and are listed as quote tiles in their own tab; the log is a private feed of contexts, reflections and notes. White-page design in the spirit of a magazine cartoon: bright blue and white tiles with a few soft secondary colours, ink outlines, hard shadows and small hand-drawn doodles, balanced with serious Caslon headings, with a bright blue accent. The reader has a white page by default and an optional warm grey page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -43,6 +43,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:-.005em}
   <button class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
   <h1 class="wordmark" id="topTitle">Close Read</h1>
   <span class="sync hidden" id="syncStatus"></span>
+  <button class="icon-btn ctx-btn hidden" id="ctxBtn" aria-label="Context: your earlier contexts for this piece">Context</button>
   <button class="icon-btn hidden" id="fontBtn" aria-label="Text size">Aa</button>
   <button class="icon-btn hidden" id="notesBtn" aria-label="Notes">✎</button>
   <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
@@ -161,6 +162,7 @@ article#content mark.has-note{border-bottom:2px solid var(--accent)}
   <div class="reader-head">
     <div class="eyebrow blue" id="readerEyebrow"></div>
     <h2 id="readerTitle"></h2>
+    <div class="reader-by" id="readerBy"></div>
     <span class="guess-pill hidden" id="guessPill"></span>
   </div>
   <article id="content" class="veiled"></article>
@@ -169,7 +171,7 @@ article#content mark.has-note{border-bottom:2px solid var(--accent)}
     <h3>What was it actually interested in?</h3>
     <div class="muted" id="endGuess" style="font-size:13px;margin-bottom:12px"></div>
     <div class="cats" id="reflectCats"></div>
-    <textarea class="field" id="reflectWhy" rows="3" placeholder="What did you find? Where did your guess hold or miss? (optional)"></textarea>
+    <textarea class="field" id="reflectWhy" rows="3" placeholder="What did you find? Where did your context hold or miss? (optional)"></textarea>
     <button class="btn primary full" id="reflectSave" disabled style="margin-top:10px">Record reflection</button>
     <div class="muted hidden" id="reflectDone" style="font-size:13px;margin-top:10px"></div>
   </div>
@@ -190,7 +192,8 @@ article#content mark.has-note{border-bottom:2px solid var(--accent)}
 .story .face.all{font:600 12px var(--sans)}
 .story .cap{font-size:11px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
 .story .count{font:600 10px var(--sans);color:var(--muted)}
-.hl-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
+.hl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:16px 0 4px}
+#hlCount{flex:1 1 100%}
 .hl-head h2{margin:0;font-size:22px}
 .quote-grid{columns:2 160px;column-gap:12px;margin-top:10px}
 .quote-tile{display:block;width:100%;break-inside:avoid;margin:0 0 12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 14px 12px;position:relative}
@@ -237,6 +240,7 @@ article#content mark.has-note{border-bottom:2px solid var(--accent)}
 <main id="view-highlights" class="view hidden">
   <div class="hl-head">
     <h2>Highlights</h2>
+    <span class="muted" style="font-size:13px">All books and articles</span>
     <span class="muted" id="hlCount" style="font-size:13px"></span>
   </div>
   <div class="quote-grid" id="hlList"></div>
@@ -334,7 +338,7 @@ details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font
     <details class="peek"><summary>Show the first lines</summary><div id="guessPeek"></div></details>
     <div class="sheet-actions">
       <button class="btn" id="guessCancel">Not now</button>
-      <button class="btn primary" id="guessSave" disabled>Record guess and read</button>
+      <button class="btn primary" id="guessSave" disabled>Record context and read</button>
     </div>
   </div>
 
@@ -344,7 +348,7 @@ details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font
     <div class="q">What was it actually interested in?</div>
     <div class="muted" id="rwGuess" style="font-size:13px;margin-bottom:10px"></div>
     <div class="cats" id="rwCats"></div>
-    <textarea class="field" id="rwWhy" rows="3" placeholder="What did you find? Where did your guess hold or miss? (optional)"></textarea>
+    <textarea class="field" id="rwWhy" rows="3" placeholder="What did you find? Where did your context hold or miss? (optional)"></textarea>
     <div class="sheet-actions">
       <button class="btn" data-close>Later</button>
       <button class="btn primary" id="rwSave" disabled>Record reflection</button>
@@ -359,6 +363,17 @@ details.peek div{font-family:var(--serif);color:var(--muted);margin-top:8px;font
     <div class="q" id="notesHlHead">Highlights in this piece</div>
     <div id="notesHl"></div>
     <div class="sheet-actions"><button class="btn" data-close>Done</button></div>
+  </div>
+
+  <div class="sheet hidden" id="sheet-context" role="dialog" aria-modal="true">
+    <div class="eyebrow blue">Context</div>
+    <h2 id="ctxTitle"></h2>
+    <div class="muted" id="ctxSub" style="font-size:13px"></div>
+    <div class="ctx-list" id="ctxList"></div>
+    <div class="sheet-actions">
+      <button class="btn" data-close>Close</button>
+      <button class="btn primary" id="ctxNew">Record a new context</button>
+    </div>
   </div>
 
   <div class="sheet hidden" id="sheet-hl" role="dialog" aria-modal="true">
@@ -506,6 +521,17 @@ body.page-grey{--bg:#f3f2ee;background:#f3f2ee}
 /* reader */
 .reader-head{border-bottom:1.5px solid var(--ink)}
 .reader-head h2{font-family:var(--serif);font-weight:700;font-size:29px}
+.reader-by{font:italic 15px/1.4 var(--sans);color:#555;margin:-4px 0 12px}
+.reader-by b{font-style:normal;font-weight:600;color:var(--ink)}
+.reader-by .bk{font-family:var(--serif)}
+.icon-btn.ctx-btn{width:auto;padding:0 12px;border-radius:999px;font:600 13px/1 var(--sans);color:var(--accent)}
+.ctx-list{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px;max-height:52vh;overflow:auto}
+.ctx-item{border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;background:#fff}
+.ctx-item.found{background:var(--accent-soft)}
+.ctx-item .top{display:flex;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ctx-item .ctx-cat{font-family:var(--serif);font-size:17px;margin-top:4px}
+.ctx-item .ctx-cat b{color:var(--accent);margin-right:6px}
+.ctx-item .why{font-size:14px;color:#333;margin-top:4px;font-style:italic}
 .guess-pill{background:#fff;color:var(--ink);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:999px;padding:4px 12px}
 .guess-pill b{color:var(--accent)}
 .end-card{border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-top:2px solid var(--ink);background:#DDF2EF}
@@ -820,7 +846,7 @@ mark.flash{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px;
   function refreshBar() {
     bar.textContent = '';
     bar.appendChild(el('button', { class: 'b round', 'aria-label': 'Back to Close Read', text: '←', onclick: function () { if (window.CloseReadWeb) window.CloseReadWeb.close(); } }));
-    bar.appendChild(el('div', { class: 't' }, [el('b', { text: P.title || document.title }), el('span', { text: [P.writer, P.publication].filter(Boolean).join(' · ') + (P.guess ? ' · guess ' + P.guess : '') })]));
+    bar.appendChild(el('div', { class: 't' }, [el('b', { text: P.title || document.title }), el('span', { text: [P.writer, P.publication].filter(Boolean).join(' · ') + (P.guess ? ' · context ' + P.guess : '') })]));
     bar.appendChild(el('button', { class: 'b', text: mode === 'reader' ? 'Original' : 'Reader', onclick: function () { setMode(mode === 'reader' ? 'original' : 'reader', true); } }));
     bar.appendChild(el('button', { class: 'b ink', text: 'Finished', onclick: function () { sendProgress(true); if (window.CloseReadWeb) window.CloseReadWeb.finish(); } }));
   }
@@ -1326,13 +1352,14 @@ function show(view){
   $('#tabbar').classList.toggle('hidden', view === 'library');
   const inReader = view === 'reader';
   $('#fontBtn').classList.toggle('hidden', !inReader);
+  $('#ctxBtn').classList.toggle('hidden', !inReader);
   $('#notesBtn').classList.toggle('hidden', !inReader);
   $('#backBtn').classList.toggle('hidden', !inReader);
   const tt = $('#topTitle');
   tt.classList.toggle('reading', inReader);
   tt.replaceChildren();
   if (inReader) tt.append(h('small', {text: 'Now reading'}), state.book.chapters[state.cur].title);
-  else if (state.book && view !== 'library') tt.append(h('small', {text: 'Close Read'}), state.book.title);
+  else if (state.book && view === 'home') tt.append(h('small', {text: 'Close Read'}), state.book.title);
   else tt.append('Close Read');
   setSync($('#syncStatus').textContent);
   if (typeof applyPage === 'function') applyPage();
@@ -1395,7 +1422,7 @@ function renderHome(){
       h('h2', {text: top.title}),
       h('div', {class:'meta', text: (top.bookTitle || '') + ' · ' + pct(top) + '% read · ' + ago(top.ts)}),
       h('div', {class:'bar'}, h('i', {style:'width:' + pct(top) + '%'})),
-      h('div', {class:'guess'}, g ? ['Your guess: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})] : 'No guess recorded yet.'),
+      h('div', {class:'guess'}, g ? ['Your context: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})] : 'No context recorded yet.'),
       h('div', {class:'now-actions'},
         h('button', {class:'btn primary', onclick: () => openPiece(top.book, top.ch)}, 'Continue reading'),
         h('button', {class:'now-x', title:'Remove from Now reading', 'aria-label':'Remove from Now reading', onclick: () => dropProgress(top)}, '×')));
@@ -1494,7 +1521,13 @@ const WEB = 'web';
 const ARTICLES_URL = 'https://raw.githubusercontent.com/rvssingh2010/close-read/main/library/articles.json';
 const Articles = {
   data: lsGet('cr.articles', null),
-  list(){ return this.data?.articles || []; },
+  list(){
+    const server = this.data?.articles || [];
+    const ids = new Set(server.map(a => a.id));
+    const mine = Object.values(PhoneFeeds.store.articles || {}).filter(a => !ids.has(a.id));
+    if (!mine.length) return server;
+    return [...server, ...mine].sort((a, b) => String(b.date || b.found).localeCompare(String(a.date || a.found)));
+  },
   byId(id){ return this.list().find(a => a.id === id); },
   fetchedAt: 0,
   async refresh(manual){
@@ -1508,6 +1541,7 @@ const Articles = {
       this.data = d; this.fetchedAt = Date.now();
       try { lsSet('cr.articles', d); } catch(e){ console.warn('article list too large to cache', e); }
       if (manual) toast(fresh ? fresh + ' new ' + (fresh === 1 ? 'article' : 'articles') : 'No new articles');
+      PhoneFeeds.check(manual);
       if (state.view === 'library' && !state.book && this.list().length) show('home');
       else if (state.view === 'home') renderHome();
       if (openSheetId() === 'sheet-settings') renderArticleSettings();
@@ -1583,7 +1617,7 @@ function askReflectWeb(a){
   rwFor = a; rwChoice = null;
   $('#rwTitle').textContent = a.title;
   const g = latestGuessWeb(a.id);
-  $('#rwGuess').textContent = g ? 'Before reading you guessed ' + catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel) + (g.why ? ' — "' + g.why + '"' : '') : '';
+  $('#rwGuess').textContent = g ? 'Before reading, your context was ' + catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel) + (g.why ? ' — "' + g.why + '"' : '') : '';
   $('#rwWhy').value = ''; $('#rwSave').disabled = true;
   const pick = id => { rwChoice = id; $('#rwSave').disabled = false; renderCatButtons($('#rwCats'), id, pick); };
   renderCatButtons($('#rwCats'), null, pick);
@@ -1641,12 +1675,98 @@ function renderArticles(){
   more.textContent = 'Show more (' + (shown.length - limit) + ')';
 }
 $('#artMore').addEventListener('click', () => { state.artShow = (state.artShow || 12) + 20; renderArticles(); });
+/* ---------- Substacks checked from the phone ----------
+   Substack refuses GitHub's servers, so the app reads those feeds itself (as any feed reader does),
+   at most every 3 hours, one feed at a time. Only titles, links, dates and the feed's short description are kept. */
+const isSubstack = u => { try { return new URL(u).hostname.toLowerCase().endsWith('.substack.com'); } catch { return false; } };
+const PhoneFeeds = {
+  store: lsGet('cr.phoneFeeds', { articles: {}, first: {}, status: {}, checked: 0 }),
+  running: false,
+  available(){ return !!window.AndroidBridge?.fetchFeed; },
+  sources(){ return (Articles.data?.sources || []).filter(s => isSubstack(s.url)); },
+  save(){ try { lsSet('cr.phoneFeeds', this.store); } catch(e){ console.warn(e); } },
+  fetchText(url){
+    return new Promise(res => {
+      const id = 'f' + Date.now() + Math.random().toString(36).slice(2, 7);
+      const t = setTimeout(() => { delete window.__feedCbs[id]; res({ ok: false, text: 'timed out' }); }, 30000);
+      window.__feedCbs[id] = (ok, text) => { clearTimeout(t); delete window.__feedCbs[id]; res({ ok, text }); };
+      window.AndroidBridge.fetchFeed(url, id);
+    });
+  },
+  async aid(link){
+    const norm = link.replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase().replace('http://', 'https://');
+    try { const b = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(norm));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12); }
+    catch { return 'p' + strHash(norm).toString(16).padStart(11, '0').slice(0, 11); }
+  },
+  parse(xml){
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.querySelector('parsererror')) return null;
+    const txt = (el, ...names) => { for (const n of names){ const c = [...el.children].find(x => x.localName === n); if (c && c.textContent.trim()) return c.textContent.trim(); } return ''; };
+    const plain = t => { const d = new DOMParser().parseFromString(t, 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };
+    const ch = doc.querySelector('channel');
+    const items = [...doc.getElementsByTagName('item')].map(it => {
+      const enc = [...it.children].find(x => x.localName === 'enclosure' && /image/.test(x.getAttribute('type') || ''));
+      return { title: plain(txt(it, 'title')), link: txt(it, 'link', 'guid'), date: txt(it, 'pubDate', 'date'),
+        author: plain(txt(it, 'creator', 'author')), summary: plain(txt(it, 'description')).slice(0, 220), image: enc ? enc.getAttribute('url') || '' : '' };
+    }).filter(x => x.title && /^https?:/.test(x.link));
+    return { title: ch ? plain(txt(ch, 'title')) : '', items };
+  },
+  async check(manual){
+    if (!this.available() || this.running) return;
+    const srcs = this.sources(); if (!srcs.length) return;
+    if (!manual && Date.now() - (this.store.checked || 0) < 3 * 3600 * 1000) return;
+    this.running = true;
+    const now = Date.now(); let added = 0;
+    try {
+      for (const s of srcs){
+        const root = new URL(s.url).origin;
+        const r = await this.fetchText(root + '/feed');
+        if (!r.ok){ this.store.status[s.url] = 'error: ' + String(r.text).slice(0, 60); continue; }
+        const f = this.parse(r.text);
+        if (!f){ this.store.status[s.url] = 'error: not a feed'; continue; }
+        const first = this.store.first[s.url] || (this.store.first[s.url] = now);
+        const cutoff = first - 7 * 86400000;           // first check: the last week; later: anything new since
+        let n = 0;
+        for (const it of f.items){
+          const d = Date.parse(it.date); if (!isFinite(d) || d < cutoff) continue;
+          const id = await this.aid(it.link);
+          if (this.store.articles[id]) continue;
+          this.store.articles[id] = { id, title: it.title.slice(0, 300), link: it.link, writer: it.author || s.name, author: it.author,
+            publication: f.title || s.name, theme: s.theme || '', source: s.url, date: new Date(d).toISOString(),
+            found: new Date().toISOString(), summary: it.summary, image: it.image, phone: true };
+          n++;
+        }
+        added += n;
+        this.store.status[s.url] = 'ok · checked by the phone';
+        await new Promise(res => setTimeout(res, 1500));
+      }
+      // keep about a year
+      const keep = now - 400 * 86400000;
+      for (const [id, a] of Object.entries(this.store.articles)) if (Date.parse(a.date) < keep) delete this.store.articles[id];
+      this.store.checked = now; this.save();
+    } finally { this.running = false; }
+    if (manual && added) toast(added + ' new from Substack');
+    if (state.view === 'library' && !state.book && Articles.list().length) show('home');
+    else if (state.view === 'home') renderHome();
+    if (openSheetId() === 'sheet-settings') renderArticleSettings();
+  }
+};
+window.__feedCbs = {};
+window.__feedResult = (id, ok, text) => { const cb = window.__feedCbs[id]; if (cb) cb(!!ok, text); };
+
 function renderArticleSettings(){
   const d = Articles.data;
-  $('#artInfo').textContent = 'Each morning at about 5:45 am, GitHub checks the writers in your "Internet Reading" sheet and lists their new posts here. To add or remove a writer, edit the sheet; the next scan picks it up.' + (d?.generated ? ' Last scan: ' + fmtTime(new Date(d.generated).getTime()) + '.' : ' No scan has run yet.');
+  $('#artInfo').textContent = 'Each morning at about 5:45 am, GitHub checks the writers in your "Internet Reading" sheet and lists their new posts here. Substack refuses GitHub, so the app checks Substack writers itself when you open it (at most every 3 hours). To add or remove a writer, edit the sheet; the next scan picks it up.' + (d?.generated ? ' Last scan: ' + fmtTime(new Date(d.generated).getTime()) + '.' : ' No scan has run yet.');
   const box = $('#artSources'); box.replaceChildren();
-  (d?.sources || []).forEach(s => box.append(h('div', {class:'src-row' + (/^ok/.test(s.status) ? '' : ' bad')},
-    h('b', {text: s.name}), h('span', {text: (s.theme || '') + ' · ' + (/^ok/.test(s.status) ? (s.mode === 'page' ? 'watching the page' : 'feed') : s.status)}))));
+  (d?.sources || []).forEach(s => {
+    let st = s.status, label;
+    if (isSubstack(s.url)){
+      st = PhoneFeeds.store.status[s.url] || (PhoneFeeds.available() ? 'ok · not checked yet' : 'ok · checked by the phone app');
+      label = st.startsWith('ok') ? st.replace(/^ok · /, '') : st;
+    } else label = /^ok/.test(st) ? (s.mode === 'page' ? 'watching the page' : 'feed') : st;
+    box.append(h('div', {class:'src-row' + (/^ok/.test(st) ? '' : ' bad')}, h('b', {text: s.name}), h('span', {text: (s.theme || '') + ' · ' + label})));
+  });
 }
 $('#artRefresh').addEventListener('click', () => Articles.refresh(true));
 
@@ -1669,7 +1789,7 @@ $('#sheetBackdrop').addEventListener('click', e => {
 window.__back = function(){
   if (!$('#reels').classList.contains('hidden')){ closeReels(); return true; }
   const id = openSheetId();
-  if (id === 'sheet-guess'){ const web = guessFor?.web; closeSheets(); if (!web) show('home'); return true; }
+  if (id === 'sheet-guess'){ const web = guessFor?.web, manual = guessFor?.trigger === 'manual'; closeSheets(); if (!web && !manual) show('home'); return true; }
   if (id){ closeSheets(); return true; }
   if (state.view === 'reader' || state.view === 'log' || state.view === 'highlights'){ show(state.book || Articles.list().length ? 'home' : 'library'); return true; }
   if (state.view === 'library' && state.book){ show('home'); return true; }
@@ -1705,7 +1825,7 @@ function askGuessWeb(a){
   $('#guessEyebrow').textContent = 'Before you read · ' + (a.publication || 'Article');
   $('#guessTitle').textContent = a.title;
   $('#guessWhy').value = '';
-  $('#guessPeek').textContent = a.summary ? a.summary : 'No preview for this one. It opens from ' + (a.publication || 'the site') + ' once you record your guess.';
+  $('#guessPeek').textContent = a.summary ? a.summary : 'No preview for this one. It opens from ' + (a.publication || 'the site') + ' once you record your context.';
   $('.peek summary').textContent = 'Show the summary';
   $('.peek').open = false;
   $('#guessSave').disabled = true;
@@ -1733,7 +1853,7 @@ $('#guessSave').addEventListener('click', () => {
     const a = guessFor.web, c = catById(guessChoice), ts = Date.now();
     Store.put('g_web_' + a.id + '_' + ts, { kind:'guess', ...webBase(a), cat: c.id, catLabel: c.short, why: $('#guessWhy').value.trim(), trigger: 'open', ts });
     session.asked.add('web:' + a.id);
-    closeSheets(); toast('Guess recorded: ' + c.short);
+    closeSheets(); toast('Context recorded: ' + c.short);
     launchArticle(a);
     return;
   }
@@ -1743,9 +1863,9 @@ $('#guessSave').addEventListener('click', () => {
   closeSheets();
   $('#content').classList.remove('veiled');
   updateGuessUI();
-  toast('Guess recorded: ' + c.short);
+  toast('Context recorded: ' + c.short);
 });
-$('#guessCancel').addEventListener('click', () => { const web = guessFor?.web; closeSheets(); if (!web) show('home'); });
+$('#guessCancel').addEventListener('click', () => { const web = guessFor?.web, manual = guessFor?.trigger === 'manual'; closeSheets(); if (!web && !manual) show('home'); });
 
 /* ---------- Reader ---------- */
 async function blobUrl(path){
@@ -1801,6 +1921,7 @@ async function openChapter(i, trigger, focusHl){
   show('reader');
   $('#readerEyebrow').textContent = 'Section ' + (i + 1) + ' of ' + state.book.chapters.length + ' · ' + readMins(state.book.chapters[i].len);
   $('#readerTitle').textContent = state.book.chapters[i].title;
+  renderReaderBy(i);
   applyHighlights();
   updateGuessUI();
   renderReflect();
@@ -1821,9 +1942,9 @@ $('#nextCh').addEventListener('click', () => state.cur < state.book.chapters.len
 function updateGuessUI(){
   if (state.cur == null) return;
   const g = latestGuess(state.cur); const pill = $('#guessPill');
-  if (g){ pill.replaceChildren('Your guess: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})); pill.classList.remove('hidden'); }
+  if (g){ pill.replaceChildren('Your context: ', h('b', {text: catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel)})); pill.classList.remove('hidden'); }
   else pill.classList.add('hidden');
-  $('#endGuess').textContent = g ? 'Before reading you guessed ' + catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel) + (g.why ? ' — "' + g.why + '"' : '') : '';
+  $('#endGuess').textContent = g ? 'Before reading, your context was ' + catNum(g.cat) + ' · ' + catName(g.cat, g.catLabel) + (g.why ? ' — "' + g.why + '"' : '') : '';
 }
 let reflectChoice = null;
 function renderReflect(){
@@ -1838,7 +1959,7 @@ $('#reflectSave').addEventListener('click', () => {
   const i = state.cur, c = catById(reflectChoice), ts = Date.now(), g = latestGuess(i);
   Store.put('r_' + chKey(i) + '_' + ts, { kind:'reflect', book: bk(), bookTitle: state.book.title, ch: i, chTitle: state.book.chapters[i].title, cat: c.id, catLabel: c.short, why: $('#reflectWhy').value.trim(), guessCat: g?.cat || null, ts });
   renderReflect();
-  toast(g ? (g.cat === c.id ? 'Your guess matched.' : 'Recorded — different from your guess.') : 'Reflection recorded.');
+  toast(g ? (g.cat === c.id ? 'Your context matched.' : 'Recorded — different from your context.') : 'Reflection recorded.');
 });
 
 $('#rwSave').addEventListener('click', () => {
@@ -1846,7 +1967,7 @@ $('#rwSave').addEventListener('click', () => {
   const c = catById(rwChoice), ts = Date.now(), g = latestGuessWeb(a.id);
   Store.put('r_web_' + a.id + '_' + ts, { kind:'reflect', ...webBase(a), cat: c.id, catLabel: c.short, why: $('#rwWhy').value.trim(), guessCat: g?.cat || null, ts });
   closeSheets();
-  toast(g ? (g.cat === c.id ? 'Your guess matched.' : 'Recorded — different from your guess.') : 'Reflection recorded.');
+  toast(g ? (g.cat === c.id ? 'Your context matched.' : 'Recorded — different from your context.') : 'Reflection recorded.');
 });
 
 /* reading settings: font, alignment, size, line spacing */
@@ -1888,6 +2009,34 @@ function applyPage(){ document.documentElement.style.setProperty('--pagebg', rs.
 $('#sizeDown').addEventListener('click', () => { rs.size = Math.max(0, rs.size - 1); applyReading(); });
 $('#sizeUp').addEventListener('click', () => { rs.size = Math.min(SIZES.length - 1, rs.size + 1); applyReading(); });
 $('#fontBtn').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
+
+/* writer and book under the title */
+function renderReaderBy(i){
+  const w = writerOf({ book: bk(), ch: i }), book = state.book.title, au = state.book.author || '';
+  const el = $('#readerBy'); el.replaceChildren();
+  if (w) el.append('by ', h('b', {text: w}), ' · ');
+  el.append('from ', h('span', {class:'bk', text: book}));
+  if (au && au !== w) el.append(' (' + au + ')');
+}
+
+/* Context: every context recorded for this piece, and what was found after reading */
+function openContext(){
+  if (state.cur == null) return;
+  const i = state.cur, st = chapterStats(i);
+  $('#ctxTitle').textContent = state.book.chapters[i].title;
+  const items = [...st.guesses.map(e => ({ ...e, found: false })), ...st.reflects.map(e => ({ ...e, found: true }))].sort((a, b) => b.ts - a.ts);
+  const n = st.guesses.length;
+  $('#ctxSub').textContent = n ? 'You have set the context ' + (n === 1 ? 'once' : n + ' times') + ' for this piece.' : 'No context recorded for this piece yet.';
+  const list = $('#ctxList'); list.replaceChildren();
+  items.forEach(e => list.append(h('div', {class:'ctx-item' + (e.found ? ' found' : '')},
+    h('div', {class:'top'}, h('span', {text: e.found ? 'After reading · found' : (e.trigger === 'session' ? 'Context · new session' : 'Context')}), h('span', {text: fmtTime(e.ts)})),
+    h('div', {class:'ctx-cat'}, h('b', {text: catNum(e.cat)}), catName(e.cat, e.catLabel)),
+    e.why ? h('div', {class:'why', text: '“' + e.why + '”'}) : null)));
+  if (!items.length) list.append(h('div', {class:'empty', text:'Record one now to note what you think this piece is interested in.'}));
+  openSheet('sheet-context');
+}
+$('#ctxBtn').addEventListener('click', openContext);
+$('#ctxNew').addEventListener('click', () => { if (state.cur != null){ closeSheets(); askGuess(state.cur, 'manual'); } });
 $('#openReadingSettings').addEventListener('click', () => { applyReading(); openSheet('sheet-reading'); });
 applyReading();
 function saveScroll(){
@@ -2057,7 +2206,7 @@ function renderLog(){
   const matched = compared.filter(g => g.lastReflect.guessCat === g.lastReflect.cat).length;
   $('#stats').replaceChildren(
     h('div', {class:'stat'}, h('b', {text: groups.length}), h('span', {text:'Pieces'})),
-    h('div', {class:'stat'}, h('b', {text: guesses.length}), h('span', {text:'Guesses'})),
+    h('div', {class:'stat'}, h('b', {text: guesses.length}), h('span', {text:'Contexts'})),
     h('div', {class:'stat'}, h('b', {text: compared.length ? matched + '/' + compared.length : '–'}), h('span', {text:'Matched'})),
     h('div', {class:'stat'}, h('b', {text: groups.filter(g => g.note).length}), h('span', {text:'Notes'})),
   );
@@ -2068,18 +2217,18 @@ function renderLog(){
   else if (state.logFilter === 'open') shown = groups.filter(g => !g.lastReflect).sort((a, b) => b.last - a.last);
   else shown = [...groups].sort((a, b) => b.last - a.last);
   const list = $('#logList'); list.replaceChildren();
-  if (!shown.length){ list.append(h('div', {class:'empty', text: state.logFilter === 'open' && groups.length ? 'Every piece you have guessed at has a reflection.' : 'Nothing here yet. Open a piece and record your guess; it will appear here.'})); return; }
+  if (!shown.length){ list.append(h('div', {class:'empty', text: state.logFilter === 'open' && groups.length ? 'Every piece you have set a context for has a reflection.' : 'Nothing here yet. Open a piece and record your context; it will appear here.'})); return; }
   shown.forEach(g => list.append(renderPiece(g)));
 }
 function renderPiece(g){
   const open = openPieces.has(g.key);
   const status = h('div', {class:'pc-status'});
-  if (g.lastGuess) status.append(h('span', {class:'pc-tag'}, 'Guessed ', h('b', {text: catNum(g.lastGuess.cat) + ' · ' + catName(g.lastGuess.cat, g.lastGuess.catLabel)})));
+  if (g.lastGuess) status.append(h('span', {class:'pc-tag'}, 'Context ', h('b', {text: catNum(g.lastGuess.cat) + ' · ' + catName(g.lastGuess.cat, g.lastGuess.catLabel)})));
   if (g.lastReflect){
     const r = g.lastReflect, ok = r.guessCat && r.guessCat === r.cat;
     status.append(h('span', {class:'pc-tag' + (r.guessCat ? (ok ? ' ok' : ' miss') : '')}, 'Found ', h('b', {text: catNum(r.cat) + ' · ' + catName(r.cat, r.catLabel)}), r.guessCat ? (ok ? ' ✓' : ' ✗') : ''));
   } else if (g.lastGuess) status.append(h('span', {class:'pc-tag pending', text:'Not reflected yet'}));
-  const counts = [g.guesses.length && (g.guesses.length + (g.guesses.length === 1 ? ' guess' : ' guesses')), g.reflects.length && (g.reflects.length + (g.reflects.length === 1 ? ' reflection' : ' reflections')), g.note && 'note', g.hls && (g.hls + (g.hls === 1 ? ' highlight' : ' highlights'))].filter(Boolean).join(' · ');
+  const counts = [g.guesses.length && (g.guesses.length + (g.guesses.length === 1 ? ' context' : ' contexts')), g.reflects.length && (g.reflects.length + (g.reflects.length === 1 ? ' reflection' : ' reflections')), g.note && 'note', g.hls && (g.hls + (g.hls === 1 ? ' highlight' : ' highlights'))].filter(Boolean).join(' · ');
   const card = h('div', {class:'piece-card'},
     h('div', {class:'pc-head', onclick: () => { open ? openPieces.delete(g.key) : openPieces.add(g.key); renderLog(); }},
       h('span', {class:'pc-badge', style:'background:' + tileColor(g.book === WEB ? g.ch : g.ch) + ';color:' + tileFg(g.ch), text: g.book === WEB ? initials(g.bookTitle || 'W') : g.ch + 1}),
@@ -2097,12 +2246,12 @@ function renderPiece(g){
 }
 function renderPost(e, compact){
   const title = state.book?.chapters[e.ch]?.title || e.chTitle;
-  const what = { guess: 'recorded a guess', reflect: 'reflected after reading', hl: 'highlighted a passage', note: 'wrote a note' }[e.kind];
+  const what = { guess: 'recorded a context', reflect: 'reflected after reading', hl: 'highlighted a passage', note: 'wrote a note' }[e.kind];
   const when = e.kind === 'note' ? 'edited ' + ago(e.updated || e.ts) : ago(e.ts) + (e.kind === 'guess' ? (e.trigger === 'session' ? ' · at session start' : ' · on opening') : '');
   const content = h('div', {class:'content'});
   if (e.kind === 'guess') content.append(h('div', {class:'catline'}, h('b', {text: catNum(e.cat) + ' · ' + catName(e.cat, e.catLabel)})), e.why ? h('div', {class:'body', text: e.why}) : '');
   if (e.kind === 'reflect') content.append(
-    h('div', {class:'catline'}, 'Found ', h('b', {text: catNum(e.cat) + ' · ' + catName(e.cat, e.catLabel)}), e.guessCat ? (e.guessCat === e.cat ? ' — matched the guess' : ' — guessed ' + catNum(e.guessCat) + ' · ' + catName(e.guessCat)) : ''),
+    h('div', {class:'catline'}, 'Found ', h('b', {text: catNum(e.cat) + ' · ' + catName(e.cat, e.catLabel)}), e.guessCat ? (e.guessCat === e.cat ? ' — matched the context' : ' — context was ' + catNum(e.guessCat) + ' · ' + catName(e.guessCat)) : ''),
     e.why ? h('div', {class:'body', text: e.why}) : '');
   if (e.kind === 'hl') content.append(h('q', {text: e.text}), e.comment ? h('div', {class:'body', text: e.comment}) : '');
   if (e.kind === 'note') content.append(h('div', {class:'body', text: e.text}));
@@ -2122,7 +2271,7 @@ function renderPost(e, compact){
       h('div', {class:'reply-form'}, input, h('button', {class:'btn', onclick: send}, 'Post'))));
   }
   if (compact){
-    const label = { guess: 'Guess', reflect: 'After reading', note: 'Note' }[e.kind] || 'Entry';
+    const label = { guess: 'Context', reflect: 'After reading', note: 'Note' }[e.kind] || 'Entry';
     const fa = content.querySelector('.actions'); if (fa) fa.lastElementChild?.remove();
     return h('div', {class:'tl-item k-' + e.kind}, h('div', {class:'tl-meta'}, h('b', {text: label}), h('span', {text: when})), content);
   }
@@ -2165,7 +2314,8 @@ const PASTELS = ['#E8F1FF','#FFFFFF','#DCEBFF','#FFFFFF','#EEF5FF','#DDF2EF','#F
 function renderHighlights(){
   const hls = everyHighlight();
   const pieces = new Set(hls.map(x => x.book + '_' + x.ch)).size;
-  $('#hlCount').textContent = hls.length ? hls.length + (hls.length === 1 ? ' quote' : ' quotes') + ' from ' + pieces + (pieces === 1 ? ' piece' : ' pieces') : '';
+  const srcs = new Set(hls.map(x => x.book)).size;
+  $('#hlCount').textContent = hls.length ? hls.length + (hls.length === 1 ? ' quote' : ' quotes') + ' from ' + pieces + (pieces === 1 ? ' piece' : ' pieces') + (srcs > 1 ? ' in ' + srcs + ' books and sites' : '') : '';
   const list = $('#hlList'); list.replaceChildren();
   if (!hls.length){ list.append(h('div', {class:'empty', text:'No highlights yet. While reading, select a passage and tap Highlight.'})); return; }
   hls.forEach((x, i) => list.append(h('button', {class:'quote-tile' + (i % 5 === 0 && tileFg(x.ch) === '#fff' ? ' dark' : ''), style: 'background:' + (i % 5 === 0 ? tileColor(x.ch) : PASTELS[i % PASTELS.length]) + (i % 5 === 0 ? ';color:' + tileFg(x.ch) : ''), onclick: () => openReels(hls, i)},
@@ -2217,7 +2367,7 @@ function logAsText(){
   logEntries().sort((a,b) => String(a.bookTitle || '').localeCompare(String(b.bookTitle || '')) || String(a.book).localeCompare(String(b.book)) || (typeof a.ch === 'number' && typeof b.ch === 'number' ? a.ch - b.ch : String(a.ch).localeCompare(String(b.ch))) || (a.ts - b.ts)).forEach(e => {
     const key = e.book + '_' + e.ch;
     if (key !== lastKey){ lines.push('', '## ' + e.chTitle + (e.bookTitle ? ' (' + e.bookTitle + (e.book === WEB && e.writer ? ', ' + e.writer : '') + ')' : '')); if (e.link) lines.push(e.link); lastKey = key; }
-    if (e.kind === 'guess') lines.push('- [' + fmtTime(e.ts) + '] Guessed: ' + catName(e.cat, e.catLabel) + (e.why ? ' — ' + e.why : ''));
+    if (e.kind === 'guess') lines.push('- [' + fmtTime(e.ts) + '] Context: ' + catName(e.cat, e.catLabel) + (e.why ? ' — ' + e.why : ''));
     if (e.kind === 'reflect') lines.push('- [' + fmtTime(e.ts) + '] After reading: ' + catName(e.cat, e.catLabel) + (e.why ? ' — ' + e.why : ''));
     if (e.kind === 'hl') lines.push('- Highlight: "' + e.text + '"' + (e.comment ? ' — ' + e.comment : ''));
     if (e.kind === 'note') lines.push('- Note: ' + e.text);
@@ -2305,9 +2455,10 @@ Store.on(() => { if (state.view === 'home') renderHome(); if (state.view === 'lo
   if (cur){ try { const rec = await BookDB.get(cur); if (rec) await loadBookRecord(rec); } catch(e){ console.warn(e); } }
   if (!state.book && Articles.list().length) show('home');
   Articles.refresh(false);
+  setTimeout(() => PhoneFeeds.check(false), 4000);
 })();
 // fetch the article list again when coming back to the app after an hour or more
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Articles.fetchedAt > 3600 * 1000) Articles.refresh(false); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (Date.now() - Articles.fetchedAt > 3600 * 1000) Articles.refresh(false); else PhoneFeeds.check(false); } });
 </script>
 </body>
 </html>
