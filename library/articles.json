@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T13:32:42+00:00",
+ "generated": "2026-12-14T14:18:27+00:00",
  "added": 1,
  "sources": [
   {
@@ -10,7 +10,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -22,7 +22,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -34,7 +34,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -46,7 +46,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -58,7 +58,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -70,7 +70,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -82,7 +82,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -94,7 +94,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -106,7 +106,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -118,7 +118,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -130,9 +130,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "Lincoln Michel",
@@ -142,7 +142,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -154,7 +154,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -166,7 +166,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -178,7 +178,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -190,7 +190,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -202,7 +202,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -214,7 +214,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -226,7 +226,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -238,7 +238,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -250,7 +250,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [
     "010c6f25dc8d",
     "010cbdf8c314",
@@ -323,7 +323,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -335,7 +335,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -347,7 +347,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -359,7 +359,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -371,7 +371,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -383,7 +383,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -395,7 +395,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -407,7 +407,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -419,7 +419,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [
     "0ae34ab756ab",
     "3240deb9ae1e",
@@ -431,7 +431,7 @@
     "ea1fa5e38527",
     "ed9074312ec2"
    ],
-   "new": 1
+   "new": 0
   },
   {
    "name": "Sarthak Dev",
@@ -441,7 +441,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -453,7 +453,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -465,7 +465,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   },
@@ -477,12 +477,26 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-13T13:32:42+00:00",
+   "checked": "2026-12-14T14:18:27+00:00",
    "known": [],
    "new": 0
   }
  ],
  "articles": [
+  {
+   "id": "f04efafd2d2b",
+   "title": "The books I enjoyed most this year, 2026.",
+   "link": "https://www.commonreader.co.uk/p/the-books-i-enjoyed-most-this-year-0e6",
+   "writer": "Henry Oliver",
+   "author": "Henry Oliver",
+   "publication": "The Common Reader",
+   "theme": "Literature",
+   "source": "https://www.commonreader.co.uk/",
+   "date": "2026-12-13T17:25:45+00:00",
+   "found": "2026-12-14T14:18:27+00:00",
+   "summary": "In no special order and not necessarily published recently.",
+   "image": "https://substackcdn.com/image/fetch/$s_!rbNU!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8dd437eb-673d-44fc-a438-cf5ddefb3b7a_759x1169.tif"
+  },
   {
    "id": "07033b1c23b5",
    "title": "The Faraway Neighbours: Australia and New Zealand's Distant Test History",
