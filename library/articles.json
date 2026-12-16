@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T19:36:38+00:00",
+ "generated": "2026-12-16T11:46:32+00:00",
  "added": 2,
  "sources": [
   {
@@ -10,9 +10,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "TBLM Substack",
@@ -22,7 +22,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -34,7 +34,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -46,7 +46,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -58,7 +58,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -70,7 +70,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -82,7 +82,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -94,7 +94,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -106,7 +106,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -118,7 +118,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -130,7 +130,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 1
   },
@@ -142,7 +142,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -154,7 +154,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -166,7 +166,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -178,7 +178,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -190,7 +190,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -202,7 +202,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -214,7 +214,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -226,7 +226,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -238,7 +238,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -250,7 +250,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [
     "010c6f25dc8d",
     "010cbdf8c314",
@@ -323,7 +323,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -335,7 +335,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -347,7 +347,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -359,7 +359,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -371,7 +371,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -383,7 +383,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -395,7 +395,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -407,7 +407,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -419,7 +419,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [
     "07033b1c23b5",
     "0ae34ab756ab",
@@ -432,7 +432,7 @@
     "ea1fa5e38527",
     "ed9074312ec2"
    ],
-   "new": 1
+   "new": 0
   },
   {
    "name": "Sarthak Dev",
@@ -442,7 +442,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -454,7 +454,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -466,7 +466,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   },
@@ -478,12 +478,40 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-15T19:36:38+00:00",
+   "checked": "2026-12-16T11:46:32+00:00",
    "known": [],
    "new": 0
   }
  ],
  "articles": [
+  {
+   "id": "0217bb248007",
+   "title": "“Those who live.” I finally read Stoner.",
+   "link": "https://www.commonreader.co.uk/p/those-who-live-i-finally-read-stoner",
+   "writer": "Henry Oliver",
+   "author": "Henry Oliver",
+   "publication": "The Common Reader",
+   "theme": "Literature",
+   "source": "https://www.commonreader.co.uk/",
+   "date": "2026-12-16T10:02:35+00:00",
+   "found": "2026-12-16T11:46:32+00:00",
+   "summary": "It’s neither as good nor as bad as I had heard.",
+   "image": "https://substackcdn.com/image/fetch/$s_!EinV!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F7f9eaac2-8c6e-45d4-bb2b-9f2db3127641_650x1040.avif"
+  },
+  {
+   "id": "6e6eafac2d12",
+   "title": "The biggest law change not in cricket",
+   "link": "https://www.goodareas.co/p/the-biggest-law-change-not-in-cricket",
+   "writer": "Jarrod Kimber",
+   "author": "Jarrod Kimber",
+   "publication": "Jarrod Kimber's Good Areas",
+   "theme": "Cricket",
+   "source": "https://www.goodareas.co/",
+   "date": "2026-12-16T03:30:53+00:00",
+   "found": "2026-12-16T11:46:32+00:00",
+   "summary": "After 53 years, Sri Lanka are at what cricket should be: random selections by former pros with secondary business interests. As nature intended.",
+   "image": "https://substack-post-media.s3.amazonaws.com/public/images/9c5795e7-1cec-4f37-80a6-a46ef7a7dca9_1600x900.jpeg"
+  },
   {
    "id": "d0c43384c3cf",
    "title": "Learning rhetoric",
