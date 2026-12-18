@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-17T05:58:44+00:00",
- "added": 2,
+ "generated": "2026-12-18T05:29:38+00:00",
+ "added": 3,
  "sources": [
   {
    "name": "Jarrod Kimber",
@@ -10,9 +10,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "TBLM Substack",
@@ -22,7 +22,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -34,7 +34,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -46,7 +46,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -58,7 +58,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -70,7 +70,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -82,7 +82,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -94,7 +94,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -106,7 +106,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -118,7 +118,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -130,9 +130,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "Lincoln Michel",
@@ -142,7 +142,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -154,7 +154,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -166,7 +166,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -178,7 +178,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -190,9 +190,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
-   "new": 1
+   "new": 0
   },
   {
    "name": "Shephali Bhatt",
@@ -202,7 +202,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -214,7 +214,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -226,7 +226,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -238,7 +238,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -250,7 +250,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [
     "010c6f25dc8d",
     "010cbdf8c314",
@@ -323,7 +323,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -335,7 +335,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -347,7 +347,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -359,7 +359,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -371,7 +371,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -383,7 +383,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -395,7 +395,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -407,7 +407,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 1
   },
@@ -419,7 +419,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [
     "07033b1c23b5",
     "0ae34ab756ab",
@@ -442,7 +442,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -454,7 +454,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -466,7 +466,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   },
@@ -478,12 +478,40 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-17T05:58:44+00:00",
+   "checked": "2026-12-18T05:29:38+00:00",
    "known": [],
    "new": 0
   }
  ],
  "articles": [
+  {
+   "id": "29377ac83ffe",
+   "title": "Unhistoric Acts and the Commerce of Life",
+   "link": "https://www.commonreader.co.uk/p/unhistoric-acts-and-the-commerce",
+   "writer": "Henry Oliver",
+   "author": "Henry Oliver",
+   "publication": "The Common Reader",
+   "theme": "Literature",
+   "source": "https://www.commonreader.co.uk/",
+   "date": "2026-12-17T20:42:57+00:00",
+   "found": "2026-12-18T05:29:38+00:00",
+   "summary": "Moral responsibility in Middlemarch",
+   "image": "https://substackcdn.com/image/fetch/$s_!d1kC!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2a870ffc-34eb-4ee0-9293-e80419fd7cf5_616x609.jpeg"
+  },
+  {
+   "id": "0e117a72a2d1",
+   "title": "The Anrich Tribe",
+   "link": "https://www.goodareas.co/p/the-anrich-tribe",
+   "writer": "Jarrod Kimber",
+   "author": "Jarrod Kimber",
+   "publication": "Jarrod Kimber's Good Areas",
+   "theme": "Cricket",
+   "source": "https://www.goodareas.co/",
+   "date": "2026-12-17T16:46:47+00:00",
+   "found": "2026-12-18T05:29:38+00:00",
+   "summary": "And other notes from Day 1 of the South Africa v England Test at the Wanderers.",
+   "image": "https://substackcdn.com/image/fetch/$s_!nE-c!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0359ed3e-cecb-44cd-b153-3e7f4d117cb1_1053x593.png"
+  },
   {
    "id": "10dc48c1b0a4",
    "title": "On Duterte Street",
@@ -496,6 +524,20 @@
    "date": "2026-12-17T00:00:00+00:00",
    "found": "2026-12-17T05:58:44+00:00",
    "summary": "Overseas Filipinos are making pilgrimages to The Hague to support their former president, on trial for crimes against humanity.",
+   "image": ""
+  },
+  {
+   "id": "8ca94e2cb176",
+   "title": "The Uglified World",
+   "link": "https://www.equator.org/articles/john-berger-palestine-zionism",
+   "writer": "Sazi Bongwe",
+   "author": "Sazi Bongwe",
+   "publication": "Equator",
+   "theme": "Journalism",
+   "source": "https://www.equator.org/",
+   "date": "2026-12-17T00:00:00+00:00",
+   "found": "2026-12-18T05:29:38+00:00",
+   "summary": "What would John Berger have made of our present moment of madness?",
    "image": ""
   },
   {
