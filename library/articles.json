@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-23T06:08:09+00:00",
- "added": 1,
+ "generated": "2026-12-24T06:14:37+00:00",
+ "added": 2,
  "sources": [
   {
    "name": "Jarrod Kimber",
@@ -10,9 +10,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "TBLM Substack",
@@ -22,7 +22,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -34,7 +34,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -46,7 +46,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -58,7 +58,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -70,7 +70,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -82,7 +82,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -94,7 +94,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -106,7 +106,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -118,7 +118,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -130,9 +130,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
-   "new": 1
+   "new": 0
   },
   {
    "name": "Lincoln Michel",
@@ -142,7 +142,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -154,7 +154,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -166,7 +166,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -178,7 +178,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -190,7 +190,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -202,7 +202,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -214,7 +214,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -226,7 +226,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -238,7 +238,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -250,7 +250,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [
     "010c6f25dc8d",
     "010cbdf8c314",
@@ -323,7 +323,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -335,7 +335,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -347,7 +347,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -359,7 +359,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -371,7 +371,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -383,7 +383,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -395,7 +395,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -407,9 +407,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "The cordon",
@@ -419,7 +419,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [
     "07033b1c23b5",
     "0ae34ab756ab",
@@ -443,7 +443,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -455,7 +455,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -467,7 +467,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   },
@@ -479,12 +479,40 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-23T06:08:09+00:00",
+   "checked": "2026-12-24T06:14:37+00:00",
    "known": [],
    "new": 0
   }
  ],
  "articles": [
+  {
+   "id": "a691e69324c1",
+   "title": "Secondhand Time",
+   "link": "https://www.equator.org/articles/secondhand-time-china-photo-essay",
+   "writer": "Thomas Sauvin",
+   "author": "Thomas Sauvin",
+   "publication": "Equator",
+   "theme": "Journalism",
+   "source": "https://www.equator.org/",
+   "date": "2026-12-24T05:28:53+00:00",
+   "found": "2026-12-24T06:14:37+00:00",
+   "summary": "China’s unparalleled era of transformation is captured via a vast trove of discarded rolls of camera film",
+   "image": ""
+  },
+  {
+   "id": "b7886c272202",
+   "title": "Rae’s headband and New Zealand’s victory",
+   "link": "https://www.goodareas.co/p/raes-headband-and-new-zealands-victory",
+   "writer": "Jarrod Kimber",
+   "author": "Jarrod Kimber",
+   "publication": "Jarrod Kimber's Good Areas",
+   "theme": "Cricket",
+   "source": "https://www.goodareas.co/",
+   "date": "2026-12-24T03:30:33+00:00",
+   "found": "2026-12-24T06:14:37+00:00",
+   "summary": "When it comes to current New Zealand cricket, I just think they’re beautifully improbable.",
+   "image": "https://substack-post-media.s3.amazonaws.com/public/images/2a93c63d-4810-4ed1-9cdf-a2b1e1652151_1672x941.png"
+  },
   {
    "id": "ac33338fb3cb",
    "title": "An Iris Murdoch renaissance?",
