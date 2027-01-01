@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31T06:34:20+00:00",
- "added": 1,
+ "generated": "2027-01-01T07:03:17+00:00",
+ "added": 2,
  "sources": [
   {
    "name": "Jarrod Kimber",
@@ -10,9 +10,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
-   "new": 1
+   "new": 0
   },
   {
    "name": "TBLM Substack",
@@ -22,7 +22,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -34,7 +34,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -46,7 +46,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -58,7 +58,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -70,7 +70,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -82,7 +82,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -94,7 +94,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -106,7 +106,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -118,7 +118,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -130,9 +130,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "Lincoln Michel",
@@ -142,7 +142,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -154,7 +154,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -166,7 +166,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -178,7 +178,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -190,7 +190,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -202,7 +202,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -214,7 +214,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -226,7 +226,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -238,7 +238,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -250,7 +250,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [
     "010c6f25dc8d",
     "010cbdf8c314",
@@ -323,7 +323,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -335,7 +335,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -347,7 +347,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -359,7 +359,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -371,7 +371,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -383,7 +383,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -395,7 +395,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -407,9 +407,9 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
-   "new": 0
+   "new": 1
   },
   {
    "name": "The cordon",
@@ -419,7 +419,7 @@
    "mode": "page",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [
     "07033b1c23b5",
     "0ae34ab756ab",
@@ -444,7 +444,7 @@
    "mode": "feed",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -456,7 +456,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -468,7 +468,7 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   },
@@ -480,12 +480,40 @@
    "mode": "phone",
    "firstScan": "2026-12-11T01:17:30+00:00",
    "status": "ok (checked by the phone app)",
-   "checked": "2026-12-31T06:34:20+00:00",
+   "checked": "2027-01-01T07:03:17+00:00",
    "known": [],
    "new": 0
   }
  ],
  "articles": [
+  {
+   "id": "6d2c011ddd34",
+   "title": "A New Year Letter",
+   "link": "https://www.commonreader.co.uk/p/a-new-year-letter",
+   "writer": "Henry Oliver",
+   "author": "Henry Oliver",
+   "publication": "The Common Reader",
+   "theme": "Literature",
+   "source": "https://www.commonreader.co.uk/",
+   "date": "2026-12-31T21:26:54+00:00",
+   "found": "2027-01-01T07:03:17+00:00",
+   "summary": "snobbing out and slobbing out",
+   "image": "https://substackcdn.com/image/fetch/$s_!bzUb!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F296a3a82-df0b-4543-b0a7-7ac7705d8c6b_3300x2283.jpeg"
+  },
+  {
+   "id": "f4cd614bf963",
+   "title": "The Conditions for Life",
+   "link": "https://www.equator.org/articles/the-conditions-for-life",
+   "writer": "Maria Stepanova, Nesrine Malik, Mohsin Hamid",
+   "author": "Maria Stepanova, Nesrine Malik, Mohsin Hamid",
+   "publication": "Equator",
+   "theme": "Journalism",
+   "source": "https://www.equator.org/",
+   "date": "2026-12-31T00:00:00+00:00",
+   "found": "2027-01-01T07:03:17+00:00",
+   "summary": "Reflections on attention, hope, and powerlessness from the Georgetown Global Dialogues",
+   "image": ""
+  },
   {
    "id": "e15d42238424",
    "title": "Brook’s educated chaos vs Bedingham’s precision",
